@@ -36,6 +36,7 @@ BOUNDARY_LEVELS = ["province", "antenne", "zonesante", "airesante"]
 NESTED_PATTERN = "*_nested_*_pagename_*.fgb"
 LINES_PATTERN = "*_nested_*_pagename_*_lines.fgb"
 POINT_PATTERN = "*_pagename.fgb"
+GENERALIZED_PATTERN = "*_pagename_gen_*.fgb"
 
 
 def fmt(t0: float) -> str:
@@ -83,7 +84,17 @@ def collect_fgbs(source_dir: Path, pattern: str | None, explicit: list[Path]) ->
         f for f in sorted(source_dir.glob(POINT_PATTERN))
         if not _is_intermediate_polygon(f)
     ]
-    return ordered + [p for p in points if p not in ordered]
+    # Generalized scale FGBs grouped by source stem, then scale order
+    scale_order = list(["10k", "50k", "100k", "250k", "500k", "750k"])
+    generalized = sorted(
+        source_dir.glob(GENERALIZED_PATTERN),
+        key=lambda p: (
+            p.stem.rsplit("_gen_", 1)[0],  # group by source prefix
+            scale_order.index(p.stem.rsplit("_gen_", 1)[-1])
+            if p.stem.rsplit("_gen_", 1)[-1] in scale_order else 99,
+        ),
+    )
+    return ordered + [p for p in points if p not in ordered] + generalized
 
 
 def export_to_gpkg(fgbs: list[Path], gpkg_path: Path) -> None:

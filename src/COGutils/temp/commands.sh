@@ -1,0 +1,11 @@
+ogr2ogr -f FlatGeobuf output.fgb input.gpkg layer_name
+
+Haut_Lomami_optimization_06042026.gpkg
+
+Haut_Lomami_optimized_cathments_06042026
+Haut_Lomami_optimized_locations_06042026
+
+Tanganyika_optimization_06042026.gpkg
+
+Tanganyika_optimized_locations_06042026
+Tanganyika_optimized_cathments_06042026

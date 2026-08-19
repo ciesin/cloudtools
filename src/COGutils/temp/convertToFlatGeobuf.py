@@ -164,21 +164,21 @@ def _convert_with_geopandas_streaming(
             # Check if geometries are WKB bytes
             if len(gdf) > 0 and isinstance(gdf[geom_col].iloc[0], bytes):
                 if verbose:
-                    print(f"  🔧 Decoding WKB geometries...", end="", flush=True)
+                    print(f"   Decoding WKB geometries...", end="", flush=True)
                 from shapely import wkb
                 gdf[geom_col] = gdf[geom_col].apply(lambda x: wkb.loads(x) if x is not None else None)
                 gdf = gpd.GeoDataFrame(gdf, geometry=geom_col)
                 if verbose:
-                    print(f"\r  🔧 WKB decoding complete")
+                    print(f"\r   WKB decoding complete")
         
         # Ensure CRS is set
         if gdf.crs is None:
             gdf = gdf.set_crs("EPSG:4326")
             if verbose:
-                print(f"  🔧 GeoDataFrame ready ({len(gdf):,} features, CRS: EPSG:4326)")
+                print(f"   GeoDataFrame ready ({len(gdf):,} features, CRS: EPSG:4326)")
         else:
             if verbose:
-                print(f"  🔧 GeoDataFrame ready ({len(gdf):,} features, CRS: {gdf.crs})")
+                print(f"   GeoDataFrame ready ({len(gdf):,} features, CRS: {gdf.crs})")
         
         if verbose:
             print(f"   Writing FlatGeobuf with spatial index...", end="", flush=True)
@@ -237,20 +237,20 @@ def _convert_with_geopandas_direct(
             # Check if geometries are WKB bytes
             if len(gdf) > 0 and isinstance(gdf[geom_col].iloc[0], bytes):
                 if verbose:
-                    print(f"  🔧 Decoding WKB geometries...", end="", flush=True)
+                    print(f"   Decoding WKB geometries...", end="", flush=True)
                 from shapely import wkb
                 gdf[geom_col] = gdf[geom_col].apply(lambda x: wkb.loads(x) if x is not None else None)
                 gdf = gpd.GeoDataFrame(gdf, geometry=geom_col)
                 if verbose:
-                    print(f"\r  🔧 WKB decoding complete")
+                    print(f"\r   WKB decoding complete")
         
         if gdf.crs is None:
             gdf = gdf.set_crs("EPSG:4326")
             if verbose:
-                print(f"  🔧 GeoDataFrame ready ({len(gdf):,} features, CRS: EPSG:4326)")
+                print(f"   GeoDataFrame ready ({len(gdf):,} features, CRS: EPSG:4326)")
         else:
             if verbose:
-                print(f"  🔧 GeoDataFrame ready ({len(gdf):,} features, CRS: {gdf.crs})")
+                print(f"   GeoDataFrame ready ({len(gdf):,} features, CRS: {gdf.crs})")
         
         if verbose:
             print(f"  Writing FlatGeobuf with spatial index...", end="", flush=True)
@@ -355,7 +355,7 @@ def convert_parquet_to_fgb_streaming(
         
         if verbose:
             print(f"\r  ⚡ Read complete: {len(df):,} rows in {read_time:.1f}s")
-            print(f"  🔧 Converting to GeoDataFrame...", end="", flush=True)
+            print(f"   Converting to GeoDataFrame...", end="", flush=True)
         
         # Convert to pandas for geopandas (unavoidable for spatial operations)
         pdf = df.to_pandas()
@@ -374,7 +374,7 @@ def convert_parquet_to_fgb_streaming(
             # Check if geometries are WKB bytes
             if len(pdf) > 0 and isinstance(pdf[geom_col].iloc[0], bytes):
                 if verbose:
-                    print(f"\r  🔧 Decoding WKB geometries...", end="", flush=True)
+                    print(f"\r   Decoding WKB geometries...", end="", flush=True)
                 from shapely import wkb
                 pdf[geom_col] = pdf[geom_col].apply(lambda x: wkb.loads(x) if x is not None else None)
         
@@ -385,10 +385,10 @@ def convert_parquet_to_fgb_streaming(
         if gdf.crs is None:
             gdf = gdf.set_crs("EPSG:4326")
             if verbose:
-                print(f"\r  🔧 GeoDataFrame ready ({len(gdf):,} features, CRS: EPSG:4326)")
+                print(f"\r   GeoDataFrame ready ({len(gdf):,} features, CRS: EPSG:4326)")
         else:
             if verbose:
-                print(f"\r  🔧 GeoDataFrame ready ({len(gdf):,} features, CRS: {gdf.crs})")
+                print(f"\r   GeoDataFrame ready ({len(gdf):,} features, CRS: {gdf.crs})")
         
         if verbose:
             print(f"   Writing FlatGeobuf with spatial index...", end="", flush=True)
@@ -485,7 +485,7 @@ def convert_parquet_to_fgb_direct(
         
         if verbose:
             print(f"\r  ⚡ Read complete: {len(df):,} rows in {read_time:.1f}s")
-            print(f"  🔧 Converting to GeoDataFrame...", end="", flush=True)
+            print(f"   Converting to GeoDataFrame...", end="", flush=True)
         
         # Convert to pandas for geopandas compatibility
         # This is currently unavoidable for spatial operations
@@ -505,7 +505,7 @@ def convert_parquet_to_fgb_direct(
             # Check if geometries are WKB bytes
             if len(pdf) > 0 and isinstance(pdf[geom_col].iloc[0], bytes):
                 if verbose:
-                    print(f"\r  🔧 Decoding WKB geometries...", end="", flush=True)
+                    print(f"\r   Decoding WKB geometries...", end="", flush=True)
                 from shapely import wkb
                 pdf[geom_col] = pdf[geom_col].apply(lambda x: wkb.loads(x) if x is not None else None)
         
@@ -516,10 +516,10 @@ def convert_parquet_to_fgb_direct(
         if gdf.crs is None:
             gdf = gdf.set_crs("EPSG:4326")
             if verbose:
-                print(f"\r  🔧 GeoDataFrame ready ({len(gdf):,} features, CRS: EPSG:4326)")
+                print(f"\r   GeoDataFrame ready ({len(gdf):,} features, CRS: EPSG:4326)")
         else:
             if verbose:
-                print(f"\r  🔧 GeoDataFrame ready ({len(gdf):,} features, CRS: {gdf.crs})")
+                print(f"\r   GeoDataFrame ready ({len(gdf):,} features, CRS: {gdf.crs})")
         
         if verbose:
             print(f"   Writing FlatGeobuf with spatial index...", end="", flush=True)

@@ -4,7 +4,7 @@ convertToCloudOptimized.py - Convert geospatial files to cloud-optimized formats
 
 Conversions:
   .tif / .tiff  → Cloud Optimized GeoTIFF (COG) via gdal_translate
-  .gpkg         → GeoParquet via ogr2ogr
+  .gpkg / .fgb  → GeoParquet via ogr2ogr (default), or FlatGeobuf with --fgb
 
 COG parameters follow https://cogeo.org/ and https://guide.cloudnativegeo.org/:
   - LZW compression, 512×512 block tiles, auto overviews
@@ -13,6 +13,9 @@ COG parameters follow https://cogeo.org/ and https://guide.cloudnativegeo.org/:
 GeoParquet parameters follow GeoParquet 1.1 best practices:
   - ZSTD compression (level 15), covering bbox struct, spatial sort
   - Row groups tuned to 100k rows for balanced query performance
+
+FlatGeobuf output (--fgb) uses ogr2ogr with a built-in spatial index -
+useful for streaming reads and tippecanoe tiling instead of GeoParquet.
 
 Usage:
     # Single folder
@@ -25,6 +28,9 @@ Usage:
     python convertToCloudOptimized.py --input-dir /path --format cog
     python convertToCloudOptimized.py --input-dir /path --format parquet
 
+    # Vector outputs as FlatGeobuf instead of GeoParquet
+    python convertToCloudOptimized.py --input-dir /path --fgb
+
     # Overwrite existing outputs
     python convertToCloudOptimized.py --input-dir /path --overwrite
 """
@@ -36,12 +42,7 @@ import subprocess
 import shutil
 from pathlib import Path
 from typing import Union, List, Tuple, Optional
-
-try:
-    from tqdm import tqdm
-    HAS_TQDM = True
-except ImportError:
-    HAS_TQDM = False
+from tqdm import tqdm
 
 
 # ── COG creation options (gdal_translate -of COG) ─────────────────────────────
@@ -63,6 +64,17 @@ PARQUET_CREATION_OPTIONS = [
     "GEOMETRY_ENCODING=WKB",   # ISO WKB: maximum tool compatibility
     "SORT_BY_BBOX=YES",        # Spatial Hilbert ordering (GDAL 3.9+)
 ]
+
+# ── FlatGeobuf creation options (ogr2ogr -f FlatGeobuf) ────────────────────────
+FGB_CREATION_OPTIONS = [
+    "SPATIAL_INDEX=YES",       # Packed R-tree index for fast bbox queries
+]
+
+# Vector output formats: driver name, file extension, and ogr2ogr -lco options
+VECTOR_FORMATS = {
+    "parquet": {"driver": "Parquet", "ext": ".parquet", "options": PARQUET_CREATION_OPTIONS},
+    "fgb": {"driver": "FlatGeobuf", "ext": ".fgb", "options": FGB_CREATION_OPTIONS},
+}
 
 # Sidecar extensions to clean up alongside source TIFs
 TIF_SIDECAR_EXTENSIONS = [".aux", ".aux.xml", ".tif.aux", ".tif.ovr", ".ovr", ".prj", ".xml"]
@@ -220,26 +232,28 @@ def convert_tif_to_cog(
         return False, f"{type(e).__name__}: {e}", None
 
 
-def convert_gpkg_to_parquet(
+def _convert_vector(
     input_path: Union[str, Path],
-    output_path: Optional[Union[str, Path]] = None,
+    output_path: Optional[Union[str, Path]],
+    vector_format: str,
     layer: Optional[str] = None,
     overwrite: bool = False,
     cleanup_source: bool = False,
     verbose: bool = True
 ) -> Tuple[bool, str, Optional[Path]]:
     """
-    Convert a GeoPackage to GeoParquet via ogr2ogr.
-
-    Applies ZSTD-15 compression, covering bbox, spatial ordering, and
-    100k row groups per GeoParquet 1.1 best practices.
+    Convert a vector file (.gpkg, .fgb, or any OGR source) via ogr2ogr.
 
     Args:
+        vector_format: Key into VECTOR_FORMATS ('parquet' or 'fgb')
         layer: Specific layer to convert (default: first layer)
 
     Returns:
         Tuple of (success, message, output_path)
     """
+    spec = VECTOR_FORMATS[vector_format]
+    driver, ext, creation_options = spec["driver"], spec["ext"], spec["options"]
+
     input_path = Path(input_path)
 
     if not input_path.exists():
@@ -247,7 +261,7 @@ def convert_gpkg_to_parquet(
 
     if output_path is None:
         suffix = f"_{layer}" if layer else ""
-        output_path = input_path.with_name(f"{input_path.stem}{suffix}.parquet")
+        output_path = input_path.with_name(f"{input_path.stem}{suffix}{ext}")
     else:
         output_path = Path(output_path)
 
@@ -265,18 +279,18 @@ def convert_gpkg_to_parquet(
         if verbose:
             size_mb = input_path.stat().st_size / 1024 / 1024
             print(f"\n{'='*70}")
-            print(f"GeoParquet: {input_path.name}  ({size_mb:.1f} MB)")
+            print(f"{driver}: {input_path.name}  ({size_mb:.1f} MB)")
             if layer:
                 print(f"   Layer: {layer}")
             print(f"{'='*70}")
 
-        cmd = ["ogr2ogr", "-f", "Parquet"]
-        for opt in PARQUET_CREATION_OPTIONS:
+        cmd = ["ogr2ogr", "-f", driver]
+        for opt in creation_options:
             cmd += ["-lco", opt]
         if layer:
             cmd += ["-sql", f'SELECT * FROM "{layer}"', "-dialect", "OGRSQL"]
 
-        # Reproject to WGS84 if needed (GeoParquet convention)
+        # Reproject to WGS84 if needed (GeoParquet/tiling convention)
         cmd += ["-t_srs", "EPSG:4326"]
         cmd += [str(output_path), str(input_path)]
 
@@ -309,12 +323,46 @@ def convert_gpkg_to_parquet(
         if verbose:
             print(f"{'='*70}\n")
 
-        return True, f"GeoParquet: {out_mb:.1f} MB", output_path
+        return True, f"{driver}: {out_mb:.1f} MB", output_path
 
     except Exception as e:
         if output_path.exists():
             output_path.unlink()
         return False, f"{type(e).__name__}: {e}", None
+
+
+def convert_vector_to_parquet(
+    input_path: Union[str, Path],
+    output_path: Optional[Union[str, Path]] = None,
+    layer: Optional[str] = None,
+    overwrite: bool = False,
+    cleanup_source: bool = False,
+    verbose: bool = True
+) -> Tuple[bool, str, Optional[Path]]:
+    """
+    Convert a vector file (.gpkg, .fgb, or any OGR source) to GeoParquet via ogr2ogr.
+
+    Applies ZSTD-15 compression, covering bbox, spatial ordering, and
+    100k row groups per GeoParquet 1.1 best practices.
+    """
+    return _convert_vector(input_path, output_path, "parquet", layer, overwrite, cleanup_source, verbose)
+
+
+def convert_vector_to_fgb(
+    input_path: Union[str, Path],
+    output_path: Optional[Union[str, Path]] = None,
+    layer: Optional[str] = None,
+    overwrite: bool = False,
+    cleanup_source: bool = False,
+    verbose: bool = True
+) -> Tuple[bool, str, Optional[Path]]:
+    """
+    Convert a vector file (.gpkg, .fgb, or any OGR source) to FlatGeobuf via ogr2ogr.
+
+    Applies a built-in packed spatial index - good for streaming reads
+    and tippecanoe tiling.
+    """
+    return _convert_vector(input_path, output_path, "fgb", layer, overwrite, cleanup_source, verbose)
 
 
 def _get_gpkg_layers(gpkg_path: Path) -> List[str]:
@@ -341,7 +389,8 @@ def batch_convert_directory(
     overwrite: bool = False,
     verbose: bool = True,
     cleanup_source: bool = False,
-    split_gpkg_layers: bool = False
+    split_gpkg_layers: bool = False,
+    vector_format: str = "parquet"
 ) -> dict:
     """
     Convert all TIFFs and/or GeoPackages in a directory to cloud-optimized formats.
@@ -354,19 +403,25 @@ def batch_convert_directory(
         overwrite:         Overwrite existing outputs
         verbose:           Print progress
         cleanup_source:    Remove source files after successful conversion
-        split_gpkg_layers: Write each GPKG layer to a separate .parquet file
+        split_gpkg_layers: Write each GPKG layer to a separate output file
+        vector_format:     Vector output format: 'parquet' (default) or 'fgb'
 
     Returns:
         dict with summary statistics
     """
     input_dir = Path(input_dir)
 
+    if vector_format not in VECTOR_FORMATS:
+        msg = f"Unknown vector_format {vector_format!r}; expected one of {list(VECTOR_FORMATS)}"
+        print(f" {msg}")
+        return {"success": False, "message": msg}
+
     ok, msg = _check_gdal_tools()
     if not ok:
         print(f" {msg}")
         return {"success": False, "message": msg}
 
-    if fmt in (None, "parquet"):
+    if fmt in (None, "parquet") and vector_format == "parquet":
         ok, msg = _check_parquet_driver()
         if not ok:
             print(f" {msg}")
@@ -396,7 +451,7 @@ def batch_convert_directory(
         out_root = Path(output_dir) / folder.name if output_dir else folder
 
         tif_files: List[Path] = []
-        gpkg_files: List[Path] = []
+        vector_files: List[Path] = []
 
         if fmt in (None, "cog"):
             tif_files = sorted(
@@ -408,9 +463,13 @@ def batch_convert_directory(
             )
 
         if fmt in (None, "parquet"):
-            gpkg_files = sorted(folder.glob("*.gpkg"))
+            target_ext = VECTOR_FORMATS[vector_format]["ext"]
+            vector_files = sorted(
+                f for f in list(folder.glob("*.gpkg")) + list(folder.glob("*.fgb"))
+                if f.suffix.lower() != target_ext
+            )
 
-        all_files = tif_files + gpkg_files
+        all_files = tif_files + vector_files
         results["total_files"] += len(all_files)
 
         if not all_files:
@@ -421,10 +480,10 @@ def batch_convert_directory(
         if verbose:
             print(f"\n{'='*70}")
             print(f"Folder: {folder.name}")
-            print(f"   TIFs:  {len(tif_files)}   GPKGs: {len(gpkg_files)}")
+            print(f"   TIFs:  {len(tif_files)}   Vectors: {len(vector_files)}")
             print(f"{'='*70}")
 
-        iterator = tqdm(all_files, desc=folder.name) if (HAS_TQDM and len(all_files) > 1 and verbose) else all_files
+        iterator = tqdm(all_files, desc=folder.name) if (len(all_files) > 1 and verbose) else all_files
 
         for f in iterator:
             ext = f.suffix.lower()
@@ -438,18 +497,19 @@ def batch_convert_directory(
                 )
                 _record(results, f, out, success, msg)
 
-            elif ext == ".gpkg":
-                if split_gpkg_layers:
+            elif ext in (".gpkg", ".fgb"):
+                if ext == ".gpkg" and split_gpkg_layers:
                     layers = _get_gpkg_layers(f)
                     if not layers:
                         layers = [None]
                 else:
                     layers = [None]
 
+                convert_vector = convert_vector_to_fgb if vector_format == "fgb" else convert_vector_to_parquet
                 for lyr in layers:
                     suffix = f"_{lyr}" if lyr else ""
-                    out_path = out_root / f"{f.stem}{suffix}.parquet"
-                    success, msg, out = convert_gpkg_to_parquet(
+                    out_path = out_root / f"{f.stem}{suffix}{target_ext}"
+                    success, msg, out = convert_vector(
                         f, out_path, layer=lyr,
                         overwrite=overwrite,
                         cleanup_source=cleanup_source and lyr == layers[-1],
@@ -515,7 +575,9 @@ def main():
     parser.add_argument("--cleanup", action="store_true",
                         help="Remove source files after successful conversion")
     parser.add_argument("--split-layers", action="store_true",
-                        help="Write each GPKG layer as a separate .parquet file")
+                        help="Write each GPKG layer as a separate output file")
+    parser.add_argument("--fgb", action="store_true",
+                        help="Write vector outputs as FlatGeobuf instead of GeoParquet")
     parser.add_argument("--quiet", action="store_true",
                         help="Suppress progress output")
 
@@ -529,7 +591,8 @@ def main():
         overwrite=args.overwrite,
         verbose=not args.quiet,
         cleanup_source=args.cleanup,
-        split_gpkg_layers=args.split_layers
+        split_gpkg_layers=args.split_layers,
+        vector_format="fgb" if args.fgb else "parquet"
     )
 
     sys.exit(0 if results.get("success") else 1)

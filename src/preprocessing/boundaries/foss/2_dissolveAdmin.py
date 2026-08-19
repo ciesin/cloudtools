@@ -2,11 +2,11 @@
 """
 Dissolve a pagename-enriched airesante FGB into four nested admin-level FGB files.
 
-For each admin level (province → antenne → zonesante → airesante):
+For each admin level (province -> antenne -> zonesante -> airesante):
   - Groups by pagename_X
   - Unions geometry (ST_Union_Agg)
   - Preserves parent pagename fields via MIN()
-  - Explodes MULTIPOLYGON → POLYGON (for QGIS single-part atlas pagination)
+  - Explodes MULTIPOLYGON -> POLYGON (for QGIS single-part atlas pagination)
   - Recomputes Shape__Area and Shape__Length per part
 
 Run 1_addPageName.py first to add pagename_* fields to the source FGB.
@@ -109,7 +109,7 @@ def smart_explode(
             rows.append({"geometry": geom, **attrs})
             continue
 
-        # Sort parts largest → smallest
+        # Sort parts largest -> smallest
         parts = sorted(geom.geoms, key=lambda p: p.area, reverse=True)
         threshold = parts[0].area * min_part_fraction
 
@@ -170,7 +170,7 @@ def dissolve_level(
     df = df.drop(columns=["geom_wkb"])
     gdf = gpd.GeoDataFrame(df, geometry="geometry", crs="EPSG:4326")
 
-    # Explode MULTIPOLYGON → single-part POLYGON, absorbing tiny parts (islands)
+    # Explode MULTIPOLYGON -> single-part POLYGON, absorbing tiny parts (islands)
     gdf_exp = smart_explode(gdf, min_part_fraction=min_part_fraction)
     # Suppress geographic-CRS area warning — values are used only for relative ordering
     with warnings.catch_warnings():
@@ -181,7 +181,7 @@ def dissolve_level(
     output_path.parent.mkdir(parents=True, exist_ok=True)
     gdf_exp.to_file(output_path, driver="FlatGeobuf", engine="pyogrio")
     n = len(gdf_exp)
-    print(f"    {n:,} atlas-page features → {output_path.name} ({fmt(t)})", flush=True)
+    print(f"    {n:,} atlas-page features -> {output_path.name} ({fmt(t)})", flush=True)
     return n
 
 
