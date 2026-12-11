@@ -9,8 +9,8 @@ conda/pip environment with GDAL installed.
 
 What it does
 ------------
-Given a polygon layer in a GeoPackage (or all polygon layers in a GPKG),
-this script:
+Given a polygon layer in a GeoPackage (or all polygon layers in a GPKG —
+line/point layers are skipped automatically by geometry type), this script:
   * Reads an optional ORIENTATION field ("LANDSCAPE" or "PORTRAIT")
   * For each requested page size (e.g., A2, A0), computes the smallest map
     scale denominator that fully contains the feature's extent inside a fixed-
@@ -21,12 +21,12 @@ this script:
 
 Usage
 -----
-Edit the CONFIG section below (INPUT_PATH, LAYER_NAME, PAGES_TO_CALC, etc.)
-and run with any Python interpreter that has GDAL/OGR bindings installed.
+  python x_optimizePageScales.py path/to.gpkg [--layer NAME]
+      [--pages-to-calc a2,a0] [--scales-file path] [--min-scale N] [--max-scale N]
+      [--skip-existing] [--no-overwrite] [--no-orientation] [--lenient]
 
-  INPUT_PATH  — path to a .gpkg file
-  LAYER_NAME  — optional; if set, only that layer is processed. If empty/None,
-                all polygon layers in the GPKG are processed.
+  --layer       Process only this layer (default: every polygon layer in the GPKG)
+  --pages-to-calc  Comma-separated keys from PAGES below (default: a2,a0)
 
 Notes
 -----
@@ -36,6 +36,7 @@ Notes
 - Changes are flushed when the dataset is closed at the end of each layer.
 """
 
+import argparse
 import os
 import sys
 import time
@@ -56,21 +57,17 @@ except ImportError:
 
 
 # ------------------------------ CONFIG --------------------------------------
+# Fixed cartographic constants (not exposed on the CLI — see parse_args() for
+# what is). Runtime values (INPUT_PATH, LAYER_NAME, PAGES_TO_CALC, ALLOWED_SCALES,
+# MIN_SCALE, MAX_SCALE, SKIP_EXISTING, OVERWRITE_FIELDS, STRICT_VALIDATION,
+# PARSE_ORIENTATION) are set as globals in main() from parsed CLI args.
 
-# 1) Path to a .gpkg file
-INPUT_PATH = r"/mnt/d/mheaton/cartography/RDC_EAF/data/20260722/input/GRID3_COD_v9_0_unpublished_20260722_2.gpkg"
-
-# 2) Layer name (optional).
-#    If None or "", all polygon layers in the GPKG are processed.
-#    If set, only that single layer is processed.
-LAYER_NAME = None  # e.g. "admin_boundaries" or None for all polygon layers
-
-# 3) Orientation field (optional). If missing/blank/invalid -> assume LANDSCAPE
+# Orientation field (optional). If missing/blank/invalid -> assume LANDSCAPE
 ORIENTATION_FIELD = "pageOrientation"  # expected values: LANDSCAPE or PORTRAIT
 
-# 4) Page sizes (mm). Keys become field suffixes.
-#    Dimensions are given per-orientation since LANDSCAPE/PORTRAIT map frames
-#    are not always the same aspect ratio simply rotated.
+# Page sizes (mm). Keys become field suffixes.
+# Dimensions are given per-orientation since LANDSCAPE/PORTRAIT map frames
+# are not always the same aspect ratio simply rotated.
 PAGES = {
     "a2": {
         "LANDSCAPE": {"width_mm": 472.0, "height_mm": 354.0},  # 4:3 aspect ratio
@@ -86,11 +83,9 @@ PAGES = {
     # },
 }
 
-# 5) Which pages to calculate (keys from PAGES)
-PAGES_TO_CALC = ["a2", "a0"]
-
-# 6) Allowed scales list (denominators). Loaded from external file.
-SCALES_FILE = os.path.join(
+# Default allowed-scales whitelist file (denominators, one per line), beside
+# this script. Override with --scales-file.
+DEFAULT_SCALES_FILE = os.path.join(
     os.path.dirname(os.path.abspath(__file__)),
     "grid3_scales.txt"
 )
@@ -119,40 +114,46 @@ def _load_scales_from_file(filepath: str) -> List[int]:
     except Exception as e:
         raise ValueError(f"Error loading scales from {filepath}: {e}")
 
-try:
-    ALLOWED_SCALES = _load_scales_from_file(SCALES_FILE)
-except Exception as e:
-    print(f"WARNING: Could not load scales from file: {e}")
-    print("WARNING: Using fallback hardcoded scale list")
-    ALLOWED_SCALES = [
-        1000, 2000, 3000, 4000, 5000, 10000, 20000, 30000, 40000, 50000,
-        60000, 70000, 80000, 90000, 100000, 150000, 200000, 250000, 300000,
-        350000, 400000, 450000, 500000, 600000, 700000, 800000, 900000,
-        1000000, 1500000, 2000000, 2500000, 3000000, 4000000, 5000000,
-    ]
+FALLBACK_SCALES = [
+    1000, 2000, 3000, 4000, 5000, 10000, 20000, 30000, 40000, 50000,
+    60000, 70000, 80000, 90000, 100000, 150000, 200000, 250000, 300000,
+    350000, 400000, 450000, 500000, 600000, 700000, 800000, 900000,
+    1000000, 1500000, 2000000, 2500000, 3000000, 4000000, 5000000,
+]
 
-# 7) Field naming
+# Field naming
 FIELD_PREFIX = "scale_"  # Field names: {FIELD_PREFIX}{page_key}
 FIELD_TYPE = "INTEGER"   # "INTEGER" (64-bit) or "REAL" for decimal scales
-
-# 8) Processing options
-SKIP_EXISTING = False     # If True, skip features that already have a value > 0
-OVERWRITE_FIELDS = True   # If False, error if output fields already exist
-PROGRESS_INTERVAL = 100   # Print progress every N features
-
-# 9) Scale constraints (optional)
-MIN_SCALE = None  # e.g. 5000
-MAX_SCALE = None  # e.g. 5000000
-
-# 10) Validation strictness
-STRICT_VALIDATION = True  # If True, stop on errors; if False, warn and continue
-
-# 11) Orientation parsing
-#     "true"  — read ORIENTATION_FIELD per feature
-#     "false" — ignore orientation field, use LANDSCAPE for all features
-PARSE_ORIENTATION = "true"
+PROGRESS_INTERVAL = 100  # Print progress every N features
 
 # --------------------------- END CONFIG -------------------------------------
+
+
+def parse_args() -> argparse.Namespace:
+    parser = argparse.ArgumentParser(
+        description="Compute per-feature best-fit map scales for polygon layers in a GeoPackage.",
+        formatter_class=argparse.RawDescriptionHelpFormatter,
+    )
+    parser.add_argument("gpkg_path", help="Path to the GeoPackage to mutate in place")
+    parser.add_argument("--layer", default=None,
+                        help="Process only this layer (default: all polygon layers in the GPKG)")
+    parser.add_argument("--pages-to-calc", default="a2,a0",
+                        help="Comma-separated page keys from PAGES (default: a2,a0)")
+    parser.add_argument("--scales-file", default=DEFAULT_SCALES_FILE,
+                        help=f"Allowed-scales whitelist, one per line (default: {DEFAULT_SCALES_FILE})")
+    parser.add_argument("--min-scale", type=int, default=None, metavar="N")
+    parser.add_argument("--max-scale", type=int, default=None, metavar="N")
+    parser.add_argument("--skip-existing", action="store_true",
+                        help="Skip features that already have a value > 0 in every output field")
+    parser.add_argument("--no-overwrite", action="store_true",
+                        help="Error instead of overwriting if output fields already exist")
+    parser.add_argument("--no-orientation", action="store_true",
+                        help="Ignore the orientation field; use LANDSCAPE for every feature")
+    parser.add_argument("--lenient", action="store_true",
+                        help="Warn and continue instead of stopping on a layer error")
+    args = parser.parse_args()
+    args.pages_to_calc = [k.strip() for k in args.pages_to_calc.split(",")]
+    return args
 
 
 class ScaleCalculator:
@@ -599,6 +600,28 @@ def validate_config() -> None:
 # --------------------------------- Main -------------------------------------
 
 def main() -> None:
+    global INPUT_PATH, LAYER_NAME, PAGES_TO_CALC, ALLOWED_SCALES
+    global SKIP_EXISTING, OVERWRITE_FIELDS, MIN_SCALE, MAX_SCALE
+    global STRICT_VALIDATION, PARSE_ORIENTATION
+
+    args = parse_args()
+    INPUT_PATH = args.gpkg_path
+    LAYER_NAME = args.layer
+    PAGES_TO_CALC = args.pages_to_calc
+    SKIP_EXISTING = args.skip_existing
+    OVERWRITE_FIELDS = not args.no_overwrite
+    MIN_SCALE = args.min_scale
+    MAX_SCALE = args.max_scale
+    STRICT_VALIDATION = not args.lenient
+    PARSE_ORIENTATION = "false" if args.no_orientation else "true"
+
+    try:
+        ALLOWED_SCALES = _load_scales_from_file(args.scales_file)
+    except Exception as e:
+        print(f"WARNING: Could not load scales from file: {e}")
+        print("WARNING: Using fallback hardcoded scale list")
+        ALLOWED_SCALES = FALLBACK_SCALES
+
     start_time = time.time()
 
     print("=" * 70)

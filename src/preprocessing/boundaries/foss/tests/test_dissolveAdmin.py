@@ -1,92 +1,59 @@
-import duckdb
 import geopandas as gpd
-import pytest
+from shapely.geometry import MultiPolygon, box
 
 from _helpers import import_script
 
-dissolve = import_script("2_dissolveAdmin.py")
-addpn = import_script("1_addPageName.py")
+explode_mod = import_script("2_dissolveAdmin.py")
 
 
-@pytest.fixture
-def enriched_fgb(synthetic_airesante_gdf, ancestor_fgb_paths, tmp_path):
-    src = tmp_path / "air_raw.fgb"
-    synthetic_airesante_gdf.to_file(src, driver="FlatGeobuf", engine="pyogrio")
-    dst = tmp_path / "air_enriched.fgb"
-    addpn.add_pagename_fields(
-        src,
-        dst,
-        ancestor_fgb_paths["province"],
-        ancestor_fgb_paths["antenne"],
-        ancestor_fgb_paths["zonesante"],
+def test_single_polygon_passes_through_unchanged():
+    gdf = gpd.GeoDataFrame({"name": ["A"]}, geometry=[box(0, 0, 1, 1)], crs="EPSG:4326")
+    out = explode_mod.smart_explode(gdf)
+    assert len(out) == 1
+    assert out.iloc[0].geometry.equals(box(0, 0, 1, 1))
+
+
+def test_large_disconnected_parts_both_kept_as_separate_rows():
+    multi = MultiPolygon([box(0, 0, 10, 10), box(100, 100, 109, 109)])  # both large, similar size
+    gdf = gpd.GeoDataFrame({"name": ["A"]}, geometry=[multi], crs="EPSG:4326")
+    out = explode_mod.smart_explode(gdf, min_part_fraction=0.01)
+    assert len(out) == 2
+    assert (out["name"] == "A").all()
+
+
+def test_tiny_disconnected_part_absorbed_into_nearest_large_part():
+    large = box(0, 0, 10, 10)
+    tiny = box(10.001, 0, 10.051, 0.05)  # area 0.0025 << 1% of large's area (100)
+    multi = MultiPolygon([large, tiny])
+    gdf = gpd.GeoDataFrame({"name": ["A"]}, geometry=[multi], crs="EPSG:4326")
+    out = explode_mod.smart_explode(gdf, min_part_fraction=0.01)
+    assert len(out) == 1  # tiny part absorbed, not its own atlas page
+    assert out.iloc[0].geometry.area > large.area  # union of large + tiny
+
+
+def test_empty_geometry_dropped():
+    geoms = gpd.GeoSeries([box(0, 0, 1, 1), None], crs="EPSG:4326")
+    gdf = gpd.GeoDataFrame({"name": ["A", "B"]}, geometry=geoms)
+    out = explode_mod.smart_explode(gdf)
+    assert len(out) == 1
+    assert list(out["name"]) == ["A"]
+
+
+def test_explode_admin_recomputes_shape_fields_and_preserves_attributes(tmp_path):
+    gdf = gpd.GeoDataFrame(
+        {"pagename_zonesante": ["Z1"], "grid3id_zonesante": ["GZ1"]},
+        geometry=[box(0, 0, 2, 3)],
+        crs="EPSG:4326",
     )
-    return dst
+    src = tmp_path / "in.fgb"
+    dst = tmp_path / "out.fgb"
+    gdf.to_file(src, driver="FlatGeobuf", engine="pyogrio")
 
+    n = explode_mod.explode_admin(src, dst, min_part_fraction=0.01)
 
-@pytest.fixture
-def dissolved_outputs(enriched_fgb, tmp_path):
-    con = duckdb.connect()
-    con.install_extension("spatial")
-    con.load_extension("spatial")
-    con.execute(f"CREATE TABLE zones AS SELECT * FROM ST_Read('{enriched_fgb}')")
-    available_cols = {r[0] for r in con.execute("DESCRIBE zones").fetchall()}
-    available_cols -= {"geom", "OGC_FID", "OBJECTID"}
-
-    out_dir = tmp_path / "dissolved"
-    outputs = {}
-    for level_cfg in dissolve.LEVELS:
-        out_path = out_dir / f"{level_cfg['level']}.fgb"
-        dissolve.dissolve_level(con, available_cols, level_cfg, out_path)
-        outputs[level_cfg["level"]] = out_path
-    con.close()
-    return outputs
-
-
-def test_grid3id_not_in_generic_metadata_fields():
-    """grid3id is level-scoped (joined per-level in 1_addPageName.py), so it must
-    not be blindly MIN()-aggregated as one ambiguous column across every level."""
-    assert "grid3id" not in dissolve.METADATA_FIELDS
-
-
-def test_each_level_carries_its_own_and_ancestor_grid3ids(dissolved_outputs):
-    province = gpd.read_file(dissolved_outputs["province"], engine="pyogrio", ignore_geometry=True)
-    assert "grid3id_province" in province.columns
-    assert "grid3id_antenne" not in province.columns
-
-    antenne = gpd.read_file(dissolved_outputs["antenne"], engine="pyogrio", ignore_geometry=True)
-    assert {"grid3id_province", "grid3id_antenne"} <= set(antenne.columns)
-    assert "grid3id_zonesante" not in antenne.columns
-
-    zonesante = gpd.read_file(dissolved_outputs["zonesante"], engine="pyogrio", ignore_geometry=True)
-    assert {"grid3id_province", "grid3id_antenne", "grid3id_zonesante"} <= set(zonesante.columns)
-    assert "grid3id_airesante" not in zonesante.columns
-
-    airesante = gpd.read_file(dissolved_outputs["airesante"], engine="pyogrio", ignore_geometry=True)
-    assert {
-        "grid3id_province", "grid3id_antenne", "grid3id_zonesante", "grid3id_airesante",
-    } <= set(airesante.columns)
-
-
-def test_dissolved_grid3id_values_match_their_true_level_source(
-    dissolved_outputs, synthetic_ancestor_gdfs
-):
-    """Regression for the actual bug: province/antenne/zonesante outputs used to
-    get an arbitrary airesante-level grid3id via MIN() instead of their real,
-    independently-sourced grid3id."""
-    province_src = synthetic_ancestor_gdfs["province"].set_index("prov_uid")["grid3id"]
-    province_out = gpd.read_file(dissolved_outputs["province"], engine="pyogrio", ignore_geometry=True)
-    assert (province_out["prov_uid"].map(province_src) == province_out["grid3id_province"]).all()
-
-    zonesante_src = synthetic_ancestor_gdfs["zonesante"].set_index("zs_uid")["grid3id"]
-    zonesante_out = gpd.read_file(dissolved_outputs["zonesante"], engine="pyogrio", ignore_geometry=True)
-    assert (zonesante_out["zs_uid"].map(zonesante_src) == zonesante_out["grid3id_zonesante"]).all()
-
-
-def test_dissolve_cardinality(dissolved_outputs, synthetic_airesante_gdf):
-    # 2 provinces, 4 antennes, 8 zonesante, 16 airesante in the synthetic fixture
-    assert len(gpd.read_file(dissolved_outputs["province"], engine="pyogrio", ignore_geometry=True)) == 2
-    assert len(gpd.read_file(dissolved_outputs["antenne"], engine="pyogrio", ignore_geometry=True)) == 4
-    assert len(gpd.read_file(dissolved_outputs["zonesante"], engine="pyogrio", ignore_geometry=True)) == 8
-    assert len(gpd.read_file(dissolved_outputs["airesante"], engine="pyogrio", ignore_geometry=True)) == len(
-        synthetic_airesante_gdf
-    )
+    assert n == 1
+    out = gpd.read_file(dst, engine="pyogrio")
+    assert out.iloc[0]["pagename_zonesante"] == "Z1"
+    assert out.iloc[0]["grid3id_zonesante"] == "GZ1"
+    assert out.iloc[0]["Shape__Area"] == 6.0
+    assert out.iloc[0]["Shape__Length"] == 10.0

@@ -3,17 +3,29 @@
 # Run from this directory (or `make -C src/preprocessing/boundaries/foss <target>`) —
 # paths in config.mk are relative to here.
 #
-#   make all                  full pipeline -> GeoPackage
-#   make test                 run the pytest suite
-#   make help                 list targets and current config
-#   make VERSION=v9_0 all     override config for one invocation
+#   make RAW_DIR=/path/to/gpkg all   full pipeline -> GeoPackage
+#   make test                        run the pytest suite
+#   make help                        list targets and current config
 #
 # Config lives in config.mk (tracked defaults) and, if present, config.local.mk
-# (gitignored — copy config.local.mk.example to start one, e.g. to pin PYTHON).
+# (gitignored — copy config.local.mk.example to start one, e.g. to pin PYTHON
+# or RAW_DIR).
 #
-# Steps 2-4 mutate the same 4 nested FGBs in place, so they're tracked with
-# marker files under STAMP_DIR rather than the FGBs themselves (standard make
-# idiom for scripts that rewrite their own input).
+# Pipeline shape: RAW_DIR holds GRID3's admin1-split deliverable — one theme
+# subdirectory per layer (province/antenne/health_zones/health_areas/
+# health_facilities/settlement_names), each with one GPKG per province. For
+# each of the 4 admin levels:
+#   0_mergeProvinces.py  — merge that level's per-province GPKGs (schema-checked)
+#   1_addPageName.py     — add pagename_X (own + ancestors) and grid3id_X lineage
+#   2_dissolveAdmin.py   — explode disconnected parts for atlas pagination
+#     (no group-by union-dissolve: GRID3's native per-level files are already
+#     one feature per admin unit)
+# Steps 3-4 then mutate the same 4 "FINAL" FGBs in place, so they're tracked
+# with marker files under STAMP_DIR rather than the FGBs themselves (standard
+# make idiom for scripts that rewrite their own input). The true final step,
+# x_optimizePageScales.py, runs last against the exported GPKG and writes
+# scale_X fields into every polygon layer in place (point/line layers are
+# skipped automatically by geometry type, so no filtering is needed here).
 
 .DELETE_ON_ERROR:
 MAKEFLAGS += --no-builtin-rules
@@ -21,61 +33,71 @@ MAKEFLAGS += --no-builtin-rules
 include config.mk
 -include config.local.mk
 
-NESTED_LEVELS        := province antenne zonesante airesante
-NESTED_FGBS          := $(foreach lvl,$(NESTED_LEVELS),$(OUTPUT_DIR)/$(PREFIX)_$(lvl)_nested_$(VERSION)_pagename_$(DATE).fgb)
-AIRESANTE_NESTED_FGB := $(OUTPUT_DIR)/$(PREFIX)_airesante_nested_$(VERSION)_pagename_$(DATE).fgb
-LINES_FGBS           := $(NESTED_FGBS:.fgb=_lines.fgb)
+NESTED_LEVELS := province antenne zonesante airesante
+POI_THEMES    := health_facilities settlement_names
+GEN_THEMES    := health_facilities
 
-STEP1_OUT     := $(SCRATCH_DIR)/$(PREFIX)_airesante_$(VERSION)_pagename.fgb
-ANCESTOR_FGBS := $(strip $(PROVINCE_FGB) $(ANTENNE_FGB) $(ZONESANTE_FGB))
+LINES_FGBS            := $(foreach lvl,$(NESTED_LEVELS),$(OUTPUT_DIR)/$(PREFIX)_$(lvl)_nested_$(VERSION)_pagename_$(DATE)_lines.fgb)
+ORIENTATION_STAMP     := $(STAMP_DIR)/orientation.stamp
+GENERALIZE_STAMP      := $(STAMP_DIR)/generalize.stamp
+OPTIMIZE_SCALES_STAMP := $(STAMP_DIR)/optimize_scales.stamp
+GPKG                  := $(OUTPUT_DIR)/$(GPKG_NAME)
 
-POI_PAGENAME_FGB := $(OUTPUT_DIR)/$(notdir $(basename $(POI_FGB)))_pagename.fgb
-GPKG             := $(OUTPUT_DIR)/$(GPKG_NAME)
-
-PAGINATE_STAMP    := $(STAMP_DIR)/paginate.stamp
-ORIENTATION_STAMP := $(STAMP_DIR)/orientation.stamp
-GENERALIZE_STAMP  := $(STAMP_DIR)/generalize.stamp
-
-ANCESTOR_FLAGS :=
-ifneq ($(strip $(PROVINCE_FGB)),)
-ANCESTOR_FLAGS += --province-fgb $(PROVINCE_FGB)
-endif
-ifneq ($(strip $(ANTENNE_FGB)),)
-ANCESTOR_FLAGS += --antenne-fgb $(ANTENNE_FGB)
-endif
-ifneq ($(strip $(ZONESANTE_FGB)),)
-ANCESTOR_FLAGS += --zonesante-fgb $(ZONESANTE_FGB)
+ifneq ($(strip $(SCALES_FILE)),)
+SCALES_FILE_FLAG := --scales-file $(SCALES_FILE)
 endif
 
 .PHONY: all gpkg test clean help join-stats optimize-scales
 
-all: gpkg
+all: $(OPTIMIZE_SCALES_STAMP)
 
 help:
 	@echo "Targets: all, gpkg, test, clean, join-stats, optimize-scales"
 	@echo "Current config:"
+	@echo "  RAW_DIR=$(RAW_DIR)"
 	@echo "  PREFIX=$(PREFIX) VERSION=$(VERSION) DATE=$(DATE)"
-	@echo "  INPUT_DIR=$(INPUT_DIR)"
 	@echo "  OUTPUT_DIR=$(OUTPUT_DIR)"
-	@echo "Override on the command line, e.g.: make VERSION=v9_0 all"
+	@echo "Override on the command line, e.g.: make RAW_DIR=/path/to/gpkg VERSION=v10 all"
 
-# ---- Step 1: pagename_X + grid3id_X enrichment (airesante, intermediate) ----
-$(STEP1_OUT): $(AIRESANTE_FGB) $(ANCESTOR_FGBS) | $(SCRATCH_DIR)
-	$(PYTHON) 1_addPageName.py $(AIRESANTE_FGB) $@ $(ANCESTOR_FLAGS)
+define require_raw_dir
+	@test -n "$(RAW_DIR)" || { \
+		echo "RAW_DIR is required, e.g.: make RAW_DIR=/path/to/gpkg all"; exit 1; \
+	}
+endef
 
-# ---- Step 2: dissolve to 4 nested admin-level FGBs (one recipe, grouped output) ----
-$(NESTED_FGBS) &: $(STEP1_OUT) | $(OUTPUT_DIR)
-	$(PYTHON) 2_dissolveAdmin.py $(STEP1_OUT) $(OUTPUT_DIR) \
-		--prefix $(PREFIX) --version $(VERSION) --date $(DATE) \
-		--min-part-fraction $(MIN_PART_FRACTION)
+# ---- Per-admin-level pipeline: merge -> enrich (pagename/grid3id) -> explode ----
+define ADMIN_LEVEL_VARS
+MERGED_$(1)  := $(MERGED_DIR)/$(PREFIX)_$(1)_$(VERSION)_merged.fgb
+ENRICHED_$(1) := $(SCRATCH_DIR)/$(PREFIX)_$(1)_$(VERSION)_pagename.fgb
+FINAL_$(1)    := $(OUTPUT_DIR)/$(PREFIX)_$(1)_nested_$(VERSION)_pagename_$(DATE).fgb
+endef
+$(foreach lvl,$(NESTED_LEVELS),$(eval $(call ADMIN_LEVEL_VARS,$(lvl))))
 
-# ---- Step 3: pageNum/pageTotal (in-place; stamp-tracked) ----
-$(PAGINATE_STAMP): $(NESTED_FGBS) | $(STAMP_DIR)
+NESTED_FGBS := $(foreach lvl,$(NESTED_LEVELS),$(FINAL_$(lvl)))
+
+define ADMIN_LEVEL_RULES
+$$(MERGED_$(1)): | $$(MERGED_DIR)
+	$(require_raw_dir)
+	$$(PYTHON) 0_mergeProvinces.py $$(RAW_DIR)/$$(THEME_DIR_$(1)) $$@
+
+$$(ENRICHED_$(1)): $$(MERGED_$(1)) $$(MERGED_province) $$(MERGED_antenne) $$(MERGED_zonesante) | $$(SCRATCH_DIR)
+	$$(PYTHON) 1_addPageName.py $$(MERGED_$(1)) $$@ \
+		--province-fgb $$(MERGED_province) --antenne-fgb $$(MERGED_antenne) --zonesante-fgb $$(MERGED_zonesante)
+
+$$(FINAL_$(1)): $$(ENRICHED_$(1)) | $$(OUTPUT_DIR)
+	$$(PYTHON) 2_dissolveAdmin.py $$(ENRICHED_$(1)) $$@ --min-part-fraction $$(MIN_PART_FRACTION)
+endef
+$(foreach lvl,$(NESTED_LEVELS),$(eval $(call ADMIN_LEVEL_RULES,$(lvl))))
+
+# ---- Steps 3-4: pageNum/pageTotal + pageOrientation (in-place; one combined
+# stamp). Both scripts rewrite the same 4 NESTED_FGBS in place; if tracked as
+# two separate stamps, step 4's rewrite bumps those files' mtime past step
+# 3's stamp, making it look stale forever after on every subsequent `make`
+# invocation even with nothing to rebuild. One stamp touched after both
+# scripts finish avoids that ping-pong — nothing mutates NESTED_FGBS again
+# after this point.
+$(ORIENTATION_STAMP): $(NESTED_FGBS) | $(STAMP_DIR)
 	$(PYTHON) 3_paginateParts.py $(OUTPUT_DIR)
-	touch $@
-
-# ---- Step 4: pageOrientation (in-place; stamp-tracked) ----
-$(ORIENTATION_STAMP): $(PAGINATE_STAMP)
 	$(PYTHON) 4_pageOrientation.py $(OUTPUT_DIR)
 	touch $@
 
@@ -83,28 +105,52 @@ $(ORIENTATION_STAMP): $(PAGINATE_STAMP)
 $(OUTPUT_DIR)/%_lines.fgb: $(OUTPUT_DIR)/%.fgb | $(ORIENTATION_STAMP)
 	$(PYTHON) 5_extractLines.py $<
 
-# ---- Step 6: spatial-join pagename fields onto health facility points ----
-# ORIENTATION_STAMP is a real (timestamp-tracked) prerequisite here, not
-# order-only: it's the only signal that the boundaries pipeline was
-# regenerated, since the stamp is touched after steps 3-4's in-place
-# mutations settle, so it never churns on a no-op rerun.
-$(POI_PAGENAME_FGB): $(POI_FGB) $(ORIENTATION_STAMP)
-	$(PYTHON) 6_spatialJoinPOI.py $(POI_FGB) $(AIRESANTE_NESTED_FGB) $@
+# ---- POI themes: merge -> spatial-join pagename/grid3id onto points ----
+define POI_THEME_VARS
+MERGED_$(1) := $(MERGED_DIR)/$(PREFIX)_$(1)_$(VERSION)_merged.fgb
+JOINED_$(1) := $(OUTPUT_DIR)/$(PREFIX)_$(1)_$(VERSION)_pagename.fgb
+endef
+$(foreach poi,$(POI_THEMES),$(eval $(call POI_THEME_VARS,$(poi))))
 
-# ---- Step 6b: multi-scale point generalisation (stamp-tracked, N output files) ----
-$(GENERALIZE_STAMP): $(POI_PAGENAME_FGB) | $(STAMP_DIR)
-	$(PYTHON) 6b_generalizePoints.py $(POI_PAGENAME_FGB) $(GEN_DIR) --scales $(GEN_SCALES)
+define POI_THEME_RULES
+$$(MERGED_$(1)): | $$(MERGED_DIR)
+	$(require_raw_dir)
+	$$(PYTHON) 0_mergeProvinces.py $$(RAW_DIR)/$$(THEME_DIR_$(1)) $$@
+
+$$(JOINED_$(1)): $$(MERGED_$(1)) $$(FINAL_airesante)
+	$$(PYTHON) 6_spatialJoinPOI.py $$(MERGED_$(1)) $$(FINAL_airesante) $$@
+endef
+$(foreach poi,$(POI_THEMES),$(eval $(call POI_THEME_RULES,$(poi))))
+
+JOINED_POIS := $(foreach poi,$(POI_THEMES),$(JOINED_$(poi)))
+
+# ---- Step 6b: multi-scale point generalisation (health_facilities only) ----
+$(GENERALIZE_STAMP): $(JOINED_health_facilities) | $(STAMP_DIR)
+	$(PYTHON) 6b_generalizePoints.py $(JOINED_health_facilities) $(GEN_DIR) --scales $(GEN_SCALES)
 	touch $@
 
 # ---- Step 7: export everything into one GeoPackage ----
 gpkg: $(GPKG)
-$(GPKG): $(LINES_FGBS) $(ORIENTATION_STAMP) $(POI_PAGENAME_FGB) $(GENERALIZE_STAMP)
+$(GPKG): $(LINES_FGBS) $(ORIENTATION_STAMP) $(JOINED_POIS) $(GENERALIZE_STAMP)
 	$(PYTHON) 7_exportGpkg.py $(OUTPUT_DIR) $@
 
-$(SCRATCH_DIR) $(OUTPUT_DIR) $(STAMP_DIR):
+# ---- Step 8 (final): per-feature best-fit map scales, every polygon layer ----
+# Resolve which scales whitelist is actually in effect (SCALES_FILE override,
+# else the script's own default beside itself) and track it as a real
+# prerequisite via wildcard — it's optional (the script falls back to a
+# hardcoded list if absent), so wildcard contributes nothing if it's missing
+# rather than erroring like a hard prerequisite would.
+SCALES_FILE_RESOLVED := $(or $(SCALES_FILE),grid3_scales.txt)
+$(OPTIMIZE_SCALES_STAMP): $(GPKG) $(wildcard $(SCALES_FILE_RESOLVED)) | $(STAMP_DIR)
+	$(PYTHON) x_optimizePageScales.py $(GPKG) --pages-to-calc $(SCALE_PAGES) $(SCALES_FILE_FLAG)
+	touch $@
+
+optimize-scales: $(OPTIMIZE_SCALES_STAMP)
+
+$(MERGED_DIR) $(SCRATCH_DIR) $(OUTPUT_DIR) $(STAMP_DIR):
 	mkdir -p $@
 
-# ---- Optional manual steps (not part of `all`) ----
+# ---- Optional manual step (not part of `all`) ----
 
 # make join-stats LEVEL=zonesante STATS=path/to/stats.csv [FIELD=pagename_zonesante]
 join-stats:
@@ -116,14 +162,10 @@ join-stats:
 		$(OUTPUT_DIR)/$(PREFIX)_$(LEVEL)_nested_$(VERSION)_pagename_$(DATE).fgb \
 		$(STATS) $(FIELD)
 
-# x_optimizePageScales.py reads its config (INPUT_PATH, LAYER_NAME, PAGES, ...)
-# from the CONFIG section at the top of the script itself — edit it there first.
-optimize-scales:
-	$(PYTHON) x_optimizePageScales.py
-
 test:
 	$(PYTHON) -m pytest tests/ -v
 
 clean:
-	rm -rf $(STAMP_DIR)
-	rm -f $(STEP1_OUT) $(NESTED_FGBS) $(LINES_FGBS) $(POI_PAGENAME_FGB) $(GPKG)
+	rm -rf $(STAMP_DIR) $(MERGED_DIR)
+	rm -f $(NESTED_FGBS) $(LINES_FGBS) $(JOINED_POIS) $(GPKG)
+	rm -f $(foreach lvl,$(NESTED_LEVELS),$(ENRICHED_$(lvl)))

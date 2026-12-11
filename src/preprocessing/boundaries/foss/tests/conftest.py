@@ -6,13 +6,14 @@ from shapely.geometry import box
 
 
 @pytest.fixture
-def synthetic_airesante_gdf() -> gpd.GeoDataFrame:
+def synthetic_level_gdfs() -> dict[str, gpd.GeoDataFrame]:
     """
-    2 provinces x 2 antennes x 2 zonesante x 2 airesante = 16 rows, matching
-    the real airesante schema (see GRID3_COD_airesante_v8_0.fgb). Geometries
-    are a 4x4 grid of adjacent unit squares; the pipeline logic under test
-    (pagename/grid3id lineage) only depends on attribute columns, not on
-    geometry shape.
+    Native per-level admin GeoDataFrames mirroring GRID3's post-
+    0_mergeProvinces.py shape: each level's file carries only its own level's
+    columns (no deeper descendant columns), plus its own level-scoped
+    grid3id — e.g. the antenne file has no zonesante/airesante columns at
+    all, matching the real GRID3_COD_<province>_antenne_v10_0.gpkg schema.
+    Hierarchy: 2 provinces x 2 antennes x 2 zonesante x 2 airesante.
     """
     rows = []
     cell = 0
@@ -42,44 +43,32 @@ def synthetic_airesante_gdf() -> gpd.GeoDataFrame:
                         }
                     )
                     cell += 1
-    return gpd.GeoDataFrame(rows, geometry="geometry", crs="EPSG:4326")
+    air = gpd.GeoDataFrame(rows, geometry="geometry", crs="EPSG:4326")
 
-
-@pytest.fixture
-def synthetic_ancestor_gdfs(synthetic_airesante_gdf) -> dict[str, gpd.GeoDataFrame]:
-    """
-    Standalone province/antenne/zonesante source layers, each with its own
-    grid3id — mirroring GRID3_COD_{province,antenne,zonesante}_v8_0.fgb, where
-    grid3id is scoped to that level only, not shared with the airesante file.
-    """
-    air = synthetic_airesante_gdf
-
-    province = air[["pays", "iso3", "province", "prov_uid", "geometry"]].drop_duplicates(
-        "prov_uid"
-    ).reset_index(drop=True)
+    province_cols = ["pays", "iso3", "province", "prov_uid", "date", "source_acronym", "sourceid", "edit_par", "geometry"]
+    province = air[province_cols].drop_duplicates("prov_uid").reset_index(drop=True)
     province["grid3id"] = "GRID3_PROV_" + province["prov_uid"]
 
-    antenne = air[
-        ["pays", "iso3", "province", "prov_uid", "antenne", "geometry"]
-    ].drop_duplicates(["prov_uid", "antenne"]).reset_index(drop=True)
+    antenne_cols = ["pays", "iso3", "province", "prov_uid", "antenne", "date", "source_acronym", "sourceid", "edit_par", "geometry"]
+    antenne = air[antenne_cols].drop_duplicates(["prov_uid", "antenne"]).reset_index(drop=True)
     antenne["grid3id"] = "GRID3_ANT_" + antenne["antenne"]
 
-    zonesante = air[
-        ["pays", "iso3", "province", "prov_uid", "antenne", "zonesante", "zs_uid", "geometry"]
-    ].drop_duplicates("zs_uid").reset_index(drop=True)
+    zonesante_cols = ["pays", "iso3", "province", "prov_uid", "antenne", "zonesante", "zs_uid", "date", "edit_par", "source_acronym", "sourceid", "geometry"]
+    zonesante = air[zonesante_cols].drop_duplicates("zs_uid").reset_index(drop=True)
     zonesante["grid3id"] = "GRID3_ZS_" + zonesante["zs_uid"]
 
     return {
         "province": gpd.GeoDataFrame(province, geometry="geometry", crs=air.crs),
         "antenne": gpd.GeoDataFrame(antenne, geometry="geometry", crs=air.crs),
         "zonesante": gpd.GeoDataFrame(zonesante, geometry="geometry", crs=air.crs),
+        "airesante": air,
     }
 
 
 @pytest.fixture
-def ancestor_fgb_paths(synthetic_ancestor_gdfs, tmp_path) -> dict[str, Path]:
+def level_fgb_paths(synthetic_level_gdfs, tmp_path) -> dict[str, Path]:
     paths = {}
-    for level, gdf in synthetic_ancestor_gdfs.items():
+    for level, gdf in synthetic_level_gdfs.items():
         path = tmp_path / f"{level}.fgb"
         gdf.to_file(path, driver="FlatGeobuf", engine="pyogrio")
         paths[level] = path

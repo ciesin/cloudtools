@@ -1,93 +1,33 @@
 #!/usr/bin/env python3
 """
-Dissolve a pagename-enriched airesante FGB into four nested admin-level FGB files.
+Explode a single pagename/grid3id-enriched admin-level FlatGeobuf into
+single-part polygons for atlas pagination.
 
-For each admin level (province -> antenne -> zonesante -> airesante):
-  - Groups by pagename_X
-  - Unions geometry (ST_Union_Agg)
-  - Preserves parent pagename_X and grid3id_X fields via MIN() (safe: every row
-    in a group shares identical ancestor values, since airesante -> zonesante ->
-    antenne -> province is many-to-one going up)
-  - Explodes MULTIPOLYGON -> POLYGON (for QGIS single-part atlas pagination)
+GRID3's native per-level admin boundary files (after 0_mergeProvinces.py)
+are already one feature per admin unit — not raw unprocessed fragments — so
+no group-by dissolve is needed. This step only:
+  - Explodes MULTIPOLYGON -> POLYGON (one row per disconnected part)
+  - Absorbs tiny disconnected parts (lake islands, geometry fragments) into
+    the nearest significant part by centroid distance, so they don't
+    generate separate atlas pages. Controlled by --min-part-fraction
+    (default 0.01 = 1% of the largest part's area; 0.0 disables absorption)
   - Recomputes Shape__Area and Shape__Length per part
 
-Run 1_addPageName.py first to add pagename_* and grid3id_* fields to the source
-FGB (pass --province-fgb/--antenne-fgb/--zonesante-fgb there to get the full
-grid3id_province/grid3id_antenne/grid3id_zonesante/grid3id_airesante lineage;
-any level left unspecified there is just absent here, not an error).
+Run 1_addPageName.py first to add pagename_*/grid3id_* fields.
 
-Small disconnected parts (lake islands, geometry fragments) are absorbed into the
-nearest significant part by centroid distance, so they don't generate separate atlas
-pages. Control the threshold with --min-part-fraction (default 0.01 = 1% of the
-largest part's area).
-
-Requires: duckdb>=1.0 (with spatial extension), geopandas>=1.0, shapely>=2.0, pyogrio
+Requires: geopandas>=1.0, shapely>=2.0, pyogrio
 
 Usage:
-  python 2_dissolveAdmin.py input.fgb output_dir/
-      [--prefix GRID3_COD] [--version v8_0] [--date YYYYMMDD]
-      [--min-part-fraction 0.01]
-
-Output (example with defaults):
-  output_dir/GRID3_COD_province_nested_v8_0_pagename_YYYYMMDD.fgb
-  output_dir/GRID3_COD_antenne_nested_v8_0_pagename_YYYYMMDD.fgb
-  output_dir/GRID3_COD_zonesante_nested_v8_0_pagename_YYYYMMDD.fgb
-  output_dir/GRID3_COD_airesante_nested_v8_0_pagename_YYYYMMDD.fgb
+  python 2_dissolveAdmin.py input.fgb output.fgb [--min-part-fraction 0.01]
 """
 
 import argparse
 import time
-from datetime import datetime
+import warnings
 from pathlib import Path
 
-import warnings
-
-import duckdb
 import geopandas as gpd
-from shapely import wkb
-
-
-LEVELS = [
-    {
-        "level": "province",
-        "pagename_field": "pagename_province",
-        "own_fields": ["pays", "iso3", "province", "prov_uid", "grid3id_province"],
-        "parent_pagenames": [],
-    },
-    {
-        "level": "antenne",
-        "pagename_field": "pagename_antenne",
-        "own_fields": [
-            "pays", "iso3", "province", "prov_uid", "antenne",
-            "grid3id_province", "grid3id_antenne",
-        ],
-        "parent_pagenames": ["pagename_province"],
-    },
-    {
-        "level": "zonesante",
-        "pagename_field": "pagename_zonesante",
-        "own_fields": [
-            "pays", "iso3", "province", "prov_uid", "antenne", "zonesante", "zs_uid",
-            "grid3id_province", "grid3id_antenne", "grid3id_zonesante",
-        ],
-        "parent_pagenames": ["pagename_province", "pagename_antenne"],
-    },
-    {
-        "level": "airesante",
-        "pagename_field": "pagename_airesante",
-        "own_fields": [
-            "pays", "iso3", "province", "prov_uid",
-            "antenne", "zonesante", "zs_uid",
-            "airesante", "as_uid", "asnom_alt",
-            "grid3id_province", "grid3id_antenne", "grid3id_zonesante", "grid3id_airesante",
-        ],
-        "parent_pagenames": ["pagename_province", "pagename_antenne", "pagename_zonesante"],
-    },
-]
-
-# Each admin level's own grid3id is level-scoped (see 1_addPageName.py), so it is
-# carried per-level via own_fields above, not aggregated here as one ambiguous column.
-METADATA_FIELDS = ["date", "edit_par", "source_acronym", "sourceid"]
+import pandas as pd
 
 
 def fmt(t0: float) -> str:
@@ -116,7 +56,8 @@ def smart_explode(
         geom = row.geometry
         attrs = {c: row[c] for c in non_geom}
 
-        if geom is None or geom.is_empty:
+        # iterrows() coerces a missing geometry to float('nan'), not None
+        if pd.isna(geom) or geom.is_empty:
             continue
 
         if geom.geom_type == "Polygon":
@@ -152,39 +93,12 @@ def smart_explode(
     return gpd.GeoDataFrame(rows, geometry="geometry", crs=gdf.crs).reset_index(drop=True)
 
 
-def dissolve_level(
-    con: duckdb.DuckDBPyConnection,
-    available_cols: set,
-    level_cfg: dict,
-    output_path: Path,
-    min_part_fraction: float = 0.01,
-) -> int:
-    pagename = level_cfg["pagename_field"]
-    own = [f for f in level_cfg["own_fields"] if f in available_cols]
-    parents = [p for p in level_cfg["parent_pagenames"] if p in available_cols]
-    meta = [f for f in METADATA_FIELDS if f in available_cols and f not in own]
-
-    sel = [f'"{pagename}"']
-    for f in parents:
-        sel.append(f'MIN("{f}") AS "{f}"')
-    for f in own + meta:
-        sel.append(f'MIN("{f}") AS "{f}"')
-    # Emit geometry as WKB for efficient in-memory transfer
-    sel.append("ST_AsWKB(ST_Multi(ST_Union_Agg(geom))) AS geom_wkb")
-
-    sql = f"SELECT {', '.join(sel)} FROM zones GROUP BY \"{pagename}\""
-
+def explode_admin(src: Path, dst: Path, min_part_fraction: float = 0.01) -> int:
+    print(f"Reading {src.name}...", flush=True)
     t = time.time()
-    print(f"  Dissolving by {pagename}...", flush=True)
-    df = con.execute(sql).df()
-    print(f"    {len(df):,} groups ({fmt(t)})", flush=True)
+    gdf = gpd.read_file(src, engine="pyogrio")
+    print(f"  {len(gdf):,} features ({fmt(t)})", flush=True)
 
-    t = time.time()
-    df["geometry"] = df["geom_wkb"].apply(lambda b: wkb.loads(bytes(b)))
-    df = df.drop(columns=["geom_wkb"])
-    gdf = gpd.GeoDataFrame(df, geometry="geometry", crs="EPSG:4326")
-
-    # Explode MULTIPOLYGON -> single-part POLYGON, absorbing tiny parts (islands)
     gdf_exp = smart_explode(gdf, min_part_fraction=min_part_fraction)
     # Suppress geographic-CRS area warning — values are used only for relative ordering
     with warnings.catch_warnings():
@@ -192,26 +106,20 @@ def dissolve_level(
         gdf_exp["Shape__Area"] = gdf_exp.geometry.area
         gdf_exp["Shape__Length"] = gdf_exp.geometry.length
 
-    output_path.parent.mkdir(parents=True, exist_ok=True)
-    gdf_exp.to_file(output_path, driver="FlatGeobuf", engine="pyogrio")
+    dst.parent.mkdir(parents=True, exist_ok=True)
+    gdf_exp.to_file(dst, driver="FlatGeobuf", engine="pyogrio")
     n = len(gdf_exp)
-    print(f"    {n:,} atlas-page features -> {output_path.name} ({fmt(t)})", flush=True)
+    print(f"  {n:,} atlas-page features -> {dst.name} ({fmt(t)})", flush=True)
     return n
 
 
 def main() -> None:
     parser = argparse.ArgumentParser(
-        description="Dissolve airesante FGB into one FGB per admin level.",
+        description="Explode a single admin-level FGB for atlas pagination.",
         formatter_class=argparse.RawDescriptionHelpFormatter,
     )
-    parser.add_argument("input", help="Input FGB with pagename_* fields")
-    parser.add_argument("output_dir", help="Directory to write dissolved FGBs")
-    parser.add_argument("--prefix", default="GRID3_COD",
-                        help="Output filename prefix (default: GRID3_COD)")
-    parser.add_argument("--version", default="v8_0",
-                        help="Version tag in output filenames (default: v8_0)")
-    parser.add_argument("--date", default=None,
-                        help="Date string YYYYMMDD (default: today)")
+    parser.add_argument("input", help="Input pagename/grid3id-enriched admin-level FGB")
+    parser.add_argument("output", help="Output exploded FGB")
     parser.add_argument(
         "--min-part-fraction", type=float, default=0.01, metavar="F",
         help=(
@@ -221,44 +129,7 @@ def main() -> None:
     )
     args = parser.parse_args()
 
-    date_str = args.date or datetime.now().strftime("%Y%m%d")
-    src = Path(args.input)
-    out_dir = Path(args.output_dir)
-
-    t0 = time.time()
-    print(f"Loading {src.name} into DuckDB...", flush=True)
-    con = duckdb.connect()
-    con.install_extension("spatial")
-    con.load_extension("spatial")
-    con.execute(f"CREATE TABLE zones AS SELECT * FROM ST_Read('{src}')")
-    n_in = con.execute("SELECT COUNT(*) FROM zones").fetchone()[0]
-    print(f"  {n_in:,} source features ({fmt(t0)})", flush=True)
-
-    available_cols = {row[0] for row in con.execute("DESCRIBE zones").fetchall()}
-    available_cols -= {"geom", "OGC_FID", "OBJECTID"}
-
-    totals = []
-    for level_cfg in LEVELS:
-        pf = level_cfg["pagename_field"]
-        if pf not in available_cols:
-            print(f"\nSkipping {level_cfg['level']}: {pf} not found in source", flush=True)
-            continue
-        fname = (
-            f"{args.prefix}_{level_cfg['level']}_nested_"
-            f"{args.version}_pagename_{date_str}.fgb"
-        )
-        print(f"\n[{level_cfg['level'].upper()}]", flush=True)
-        n = dissolve_level(
-            con, available_cols, level_cfg, out_dir / fname,
-            min_part_fraction=args.min_part_fraction,
-        )
-        totals.append((level_cfg["level"], n))
-
-    con.close()
-    print(f"\nSummary:", flush=True)
-    for lvl, n in totals:
-        print(f"  {lvl:12s} {n:>6,} features", flush=True)
-    print(f"Total elapsed: {fmt(t0)}", flush=True)
+    explode_admin(Path(args.input), Path(args.output), args.min_part_fraction)
 
 
 if __name__ == "__main__":
