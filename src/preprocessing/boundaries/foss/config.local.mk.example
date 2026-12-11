@@ -1,0 +1,6 @@
+# Copy to config.local.mk (gitignored) for machine-specific overrides that
+# shouldn't be committed. Anything set here wins over config.mk.
+#
+# PYTHON   = /home/you/micromamba/envs/cloudtools/bin/python
+# VERSION  = v9_0
+# DATE     = 20261211

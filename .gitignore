@@ -220,3 +220,6 @@ __marimo__/
 .streamlit/secrets.toml
 
 data/
+
+# Machine-specific Makefile overrides (see config.local.mk.example)
+config.local.mk

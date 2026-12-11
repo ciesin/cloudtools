@@ -115,7 +115,10 @@ def main() -> None:
     if target.is_file():
         fgbs = [target]
     else:
-        fgbs = sorted(f for f in target.glob(args.pattern) if f.suffix == ".fgb")
+        fgbs = sorted(
+            f for f in target.glob(args.pattern)
+            if f.suffix == ".fgb" and not f.stem.endswith("_lines")
+        )
 
     if not fgbs:
         print(f"No FGB files found at {args.target}")

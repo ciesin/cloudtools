@@ -1,0 +1,930 @@
+{
+  "currentVersion" : 12, 
+  "services" : [
+    {
+      "name" : "Accessibility_Profile_by_LGA", 
+      "type" : "FeatureServer", 
+      "url" : "https://services3.arcgis.com/BU6Aadhn6tbBEdyk/ArcGIS/rest/services/Accessibility_Profile_by_LGA/FeatureServer"
+    }, 
+    {
+      "name" : "Accessibility_Profile_by_State", 
+      "type" : "FeatureServer", 
+      "url" : "https://services3.arcgis.com/BU6Aadhn6tbBEdyk/ArcGIS/rest/services/Accessibility_Profile_by_State/FeatureServer"
+    }, 
+    {
+      "name" : "Accessibility_Profile_by_Ward", 
+      "type" : "FeatureServer", 
+      "url" : "https://services3.arcgis.com/BU6Aadhn6tbBEdyk/ArcGIS/rest/services/Accessibility_Profile_by_Ward/FeatureServer"
+    }, 
+    {
+      "name" : "Africa_Country_Boundary", 
+      "type" : "FeatureServer", 
+      "url" : "https://services3.arcgis.com/BU6Aadhn6tbBEdyk/ArcGIS/rest/services/Africa_Country_Boundary/FeatureServer"
+    }, 
+    {
+      "name" : "BFA_Districts_Sanitaires_2022", 
+      "type" : "FeatureServer", 
+      "url" : "https://services3.arcgis.com/BU6Aadhn6tbBEdyk/ArcGIS/rest/services/BFA_Districts_Sanitaires_2022/FeatureServer"
+    }, 
+    {
+      "name" : "Buffer_of_Optimized_Vaccination_Sites", 
+      "type" : "FeatureServer", 
+      "url" : "https://services3.arcgis.com/BU6Aadhn6tbBEdyk/ArcGIS/rest/services/Buffer_of_Optimized_Vaccination_Sites/FeatureServer"
+    }, 
+    {
+      "name" : "Buffer_of_Zambia_vaccination_sites_20220404", 
+      "type" : "FeatureServer", 
+      "url" : "https://services3.arcgis.com/BU6Aadhn6tbBEdyk/ArcGIS/rest/services/Buffer_of_Zambia_vaccination_sites_20220404/FeatureServer"
+    }, 
+    {
+      "name" : "Churches_in_Nigeria", 
+      "type" : "FeatureServer", 
+      "url" : "https://services3.arcgis.com/BU6Aadhn6tbBEdyk/ArcGIS/rest/services/Churches_in_Nigeria/FeatureServer"
+    }, 
+    {
+      "name" : "Communications_Access_Risk_Profile_Profile_by_State", 
+      "type" : "FeatureServer", 
+      "url" : "https://services3.arcgis.com/BU6Aadhn6tbBEdyk/ArcGIS/rest/services/Communications_Access_Risk_Profile_Profile_by_State/FeatureServer"
+    }, 
+    {
+      "name" : "communications_LGA", 
+      "type" : "FeatureServer", 
+      "url" : "https://services3.arcgis.com/BU6Aadhn6tbBEdyk/ArcGIS/rest/services/communications_LGA/FeatureServer"
+    }, 
+    {
+      "name" : "communications_wards", 
+      "type" : "FeatureServer", 
+      "url" : "https://services3.arcgis.com/BU6Aadhn6tbBEdyk/ArcGIS/rest/services/communications_wards/FeatureServer"
+    }, 
+    {
+      "name" : "Comorbidities_Risk_Profile_Profile_by_LGA", 
+      "type" : "FeatureServer", 
+      "url" : "https://services3.arcgis.com/BU6Aadhn6tbBEdyk/ArcGIS/rest/services/Comorbidities_Risk_Profile_Profile_by_LGA/FeatureServer"
+    }, 
+    {
+      "name" : "Comorbidities_Risk_Profile_Profile_by_State", 
+      "type" : "FeatureServer", 
+      "url" : "https://services3.arcgis.com/BU6Aadhn6tbBEdyk/ArcGIS/rest/services/Comorbidities_Risk_Profile_Profile_by_State/FeatureServer"
+    }, 
+    {
+      "name" : "Covered_and_uncovered_population_per_district", 
+      "type" : "FeatureServer", 
+      "url" : "https://services3.arcgis.com/BU6Aadhn6tbBEdyk/ArcGIS/rest/services/Covered_and_uncovered_population_per_district/FeatureServer"
+    }, 
+    {
+      "name" : "Datahub_Lookup_View", 
+      "type" : "FeatureServer", 
+      "url" : "https://services3.arcgis.com/BU6Aadhn6tbBEdyk/ArcGIS/rest/services/Datahub_Lookup_View/FeatureServer"
+    }, 
+    {
+      "name" : "Energy_and_electricity_substations_in_Nigeria", 
+      "type" : "FeatureServer", 
+      "url" : "https://services3.arcgis.com/BU6Aadhn6tbBEdyk/ArcGIS/rest/services/Energy_and_electricity_substations_in_Nigeria/FeatureServer"
+    }, 
+    {
+      "name" : "Exposure_Profile_by_LGA", 
+      "type" : "FeatureServer", 
+      "url" : "https://services3.arcgis.com/BU6Aadhn6tbBEdyk/ArcGIS/rest/services/Exposure_Profile_by_LGA/FeatureServer"
+    }, 
+    {
+      "name" : "Exposure_Profile_by_state", 
+      "type" : "FeatureServer", 
+      "url" : "https://services3.arcgis.com/BU6Aadhn6tbBEdyk/ArcGIS/rest/services/Exposure_Profile_by_state/FeatureServer"
+    }, 
+    {
+      "name" : "Exposure_Profile_by_Ward", 
+      "type" : "FeatureServer", 
+      "url" : "https://services3.arcgis.com/BU6Aadhn6tbBEdyk/ArcGIS/rest/services/Exposure_Profile_by_Ward/FeatureServer"
+    }, 
+    {
+      "name" : "Factories_and_industrial_sites_in_Nigeria", 
+      "type" : "FeatureServer", 
+      "url" : "https://services3.arcgis.com/BU6Aadhn6tbBEdyk/ArcGIS/rest/services/Factories_and_industrial_sites_in_Nigeria/FeatureServer"
+    }, 
+    {
+      "name" : "Farms_in_Nigeria", 
+      "type" : "FeatureServer", 
+      "url" : "https://services3.arcgis.com/BU6Aadhn6tbBEdyk/ArcGIS/rest/services/Farms_in_Nigeria/FeatureServer"
+    }, 
+    {
+      "name" : "GlobalMap_AllCountries", 
+      "type" : "FeatureServer", 
+      "url" : "https://services3.arcgis.com/BU6Aadhn6tbBEdyk/ArcGIS/rest/services/GlobalMap_AllCountries/FeatureServer"
+    }, 
+    {
+      "name" : "GlobalMap_Boundaries", 
+      "type" : "FeatureServer", 
+      "url" : "https://services3.arcgis.com/BU6Aadhn6tbBEdyk/ArcGIS/rest/services/GlobalMap_Boundaries/FeatureServer"
+    }, 
+    {
+      "name" : "GlobalMap_Infrastructure", 
+      "type" : "FeatureServer", 
+      "url" : "https://services3.arcgis.com/BU6Aadhn6tbBEdyk/ArcGIS/rest/services/GlobalMap_Infrastructure/FeatureServer"
+    }, 
+    {
+      "name" : "GlobalMap_OtherData", 
+      "type" : "FeatureServer", 
+      "url" : "https://services3.arcgis.com/BU6Aadhn6tbBEdyk/ArcGIS/rest/services/GlobalMap_OtherData/FeatureServer"
+    }, 
+    {
+      "name" : "GlobalMap_PopulationEstimates", 
+      "type" : "FeatureServer", 
+      "url" : "https://services3.arcgis.com/BU6Aadhn6tbBEdyk/ArcGIS/rest/services/GlobalMap_PopulationEstimates/FeatureServer"
+    }, 
+    {
+      "name" : "GlobalMap_SettlementExtents", 
+      "type" : "FeatureServer", 
+      "url" : "https://services3.arcgis.com/BU6Aadhn6tbBEdyk/ArcGIS/rest/services/GlobalMap_SettlementExtents/FeatureServer"
+    }, 
+    {
+      "name" : "GlobalMap_SettlementPoints", 
+      "type" : "FeatureServer", 
+      "url" : "https://services3.arcgis.com/BU6Aadhn6tbBEdyk/ArcGIS/rest/services/GlobalMap_SettlementPoints/FeatureServer"
+    }, 
+    {
+      "name" : "Gombe_Number_of_Dh_and_settlements_to_be_collected_WFL1", 
+      "type" : "FeatureServer", 
+      "url" : "https://services3.arcgis.com/BU6Aadhn6tbBEdyk/ArcGIS/rest/services/Gombe_Number_of_Dh_and_settlements_to_be_collected_WFL1/FeatureServer"
+    }, 
+    {
+      "name" : "GRID3_Admin_0", 
+      "type" : "FeatureServer", 
+      "url" : "https://services3.arcgis.com/BU6Aadhn6tbBEdyk/ArcGIS/rest/services/GRID3_Admin_0/FeatureServer"
+    }, 
+    {
+      "name" : "GRID3_AGO_Settlement_Extents_v3_0", 
+      "type" : "FeatureServer", 
+      "url" : "https://services3.arcgis.com/BU6Aadhn6tbBEdyk/ArcGIS/rest/services/GRID3_AGO_Settlement_Extents_v3_0/FeatureServer"
+    }, 
+    {
+      "name" : "GRID3_App_Data_3_view", 
+      "type" : "FeatureServer", 
+      "url" : "https://services3.arcgis.com/BU6Aadhn6tbBEdyk/ArcGIS/rest/services/GRID3_App_Data_3_view/FeatureServer"
+    }, 
+    {
+      "name" : "GRID3_BDI_Settlement_Extents_v3_0", 
+      "type" : "FeatureServer", 
+      "url" : "https://services3.arcgis.com/BU6Aadhn6tbBEdyk/ArcGIS/rest/services/GRID3_BDI_Settlement_Extents_v3_0/FeatureServer"
+    }, 
+    {
+      "name" : "GRID3_BEN_Settlement_Extents_v3_0", 
+      "type" : "FeatureServer", 
+      "url" : "https://services3.arcgis.com/BU6Aadhn6tbBEdyk/ArcGIS/rest/services/GRID3_BEN_Settlement_Extents_v3_0/FeatureServer"
+    }, 
+    {
+      "name" : "GRID3_BFA_Media_Access_Indicators_by_District_Sanitaire", 
+      "type" : "FeatureServer", 
+      "url" : "https://services3.arcgis.com/BU6Aadhn6tbBEdyk/ArcGIS/rest/services/GRID3_BFA_Media_Access_Indicators_by_District_Sanitaire/FeatureServer"
+    }, 
+    {
+      "name" : "GRID3_BFA_preEAs_v1", 
+      "type" : "FeatureServer", 
+      "url" : "https://services3.arcgis.com/BU6Aadhn6tbBEdyk/ArcGIS/rest/services/GRID3_BFA_preEAs_v1/FeatureServer"
+    }, 
+    {
+      "name" : "GRID3_BFA_Settlement_Extents_v3_0", 
+      "type" : "FeatureServer", 
+      "url" : "https://services3.arcgis.com/BU6Aadhn6tbBEdyk/ArcGIS/rest/services/GRID3_BFA_Settlement_Extents_v3_0/FeatureServer"
+    }, 
+    {
+      "name" : "GRID3_Burkina_Faso_Malaria_Risk_Indicators_by_Commune", 
+      "type" : "FeatureServer", 
+      "url" : "https://services3.arcgis.com/BU6Aadhn6tbBEdyk/ArcGIS/rest/services/GRID3_Burkina_Faso_Malaria_Risk_Indicators_by_Commune/FeatureServer"
+    }, 
+    {
+      "name" : "GRID3_Burkina_Faso_Malaria_Risk_Indicators_by_Region", 
+      "type" : "FeatureServer", 
+      "url" : "https://services3.arcgis.com/BU6Aadhn6tbBEdyk/ArcGIS/rest/services/GRID3_Burkina_Faso_Malaria_Risk_Indicators_by_Region/FeatureServer"
+    }, 
+    {
+      "name" : "GRID3_Burkina_Faso_Malaria_Risk_Inidcators_by_Province", 
+      "type" : "FeatureServer", 
+      "url" : "https://services3.arcgis.com/BU6Aadhn6tbBEdyk/ArcGIS/rest/services/GRID3_Burkina_Faso_Malaria_Risk_Inidcators_by_Province/FeatureServer"
+    }, 
+    {
+      "name" : "GRID3_BWA_Settlement_Extents_v3_0", 
+      "type" : "FeatureServer", 
+      "url" : "https://services3.arcgis.com/BU6Aadhn6tbBEdyk/ArcGIS/rest/services/GRID3_BWA_Settlement_Extents_v3_0/FeatureServer"
+    }, 
+    {
+      "name" : "GRID3_CAF_Settlement_Extents_v3_0", 
+      "type" : "FeatureServer", 
+      "url" : "https://services3.arcgis.com/BU6Aadhn6tbBEdyk/ArcGIS/rest/services/GRID3_CAF_Settlement_Extents_v3_0/FeatureServer"
+    }, 
+    {
+      "name" : "GRID3_CIV_Settlement_Extents_v3_0", 
+      "type" : "FeatureServer", 
+      "url" : "https://services3.arcgis.com/BU6Aadhn6tbBEdyk/ArcGIS/rest/services/GRID3_CIV_Settlement_Extents_v3_0/FeatureServer"
+    }, 
+    {
+      "name" : "GRID3_CMR_Settlement_Extents_v3_0", 
+      "type" : "FeatureServer", 
+      "url" : "https://services3.arcgis.com/BU6Aadhn6tbBEdyk/ArcGIS/rest/services/GRID3_CMR_Settlement_Extents_v3_0/FeatureServer"
+    }, 
+    {
+      "name" : "GRID3_COD_-_Ituri_-_Geospatial_Data_Layers_", 
+      "type" : "FeatureServer", 
+      "url" : "https://services3.arcgis.com/BU6Aadhn6tbBEdyk/ArcGIS/rest/services/GRID3_COD_-_Ituri_-_Geospatial_Data_Layers_/FeatureServer"
+    }, 
+    {
+      "name" : "GRID3_COD_health_areas_v9_0", 
+      "type" : "FeatureServer", 
+      "url" : "https://services3.arcgis.com/BU6Aadhn6tbBEdyk/ArcGIS/rest/services/GRID3_COD_health_areas_v9_0/FeatureServer"
+    }, 
+    {
+      "name" : "GRID3_COD_health_facilities_v9_0", 
+      "type" : "FeatureServer", 
+      "url" : "https://services3.arcgis.com/BU6Aadhn6tbBEdyk/ArcGIS/rest/services/GRID3_COD_health_facilities_v9_0/FeatureServer"
+    }, 
+    {
+      "name" : "GRID3_COD_health_zones_v9_0", 
+      "type" : "FeatureServer", 
+      "url" : "https://services3.arcgis.com/BU6Aadhn6tbBEdyk/ArcGIS/rest/services/GRID3_COD_health_zones_v9_0/FeatureServer"
+    }, 
+    {
+      "name" : "GRID3_COD_religious_centers_v1_0", 
+      "type" : "FeatureServer", 
+      "url" : "https://services3.arcgis.com/BU6Aadhn6tbBEdyk/ArcGIS/rest/services/GRID3_COD_religious_centers_v1_0/FeatureServer"
+    }, 
+    {
+      "name" : "GRID3_COD_roads_v1_0", 
+      "type" : "FeatureServer", 
+      "url" : "https://services3.arcgis.com/BU6Aadhn6tbBEdyk/ArcGIS/rest/services/GRID3_COD_roads_v1_0/FeatureServer"
+    }, 
+    {
+      "name" : "GRID3_COD_schools_v1_0", 
+      "type" : "FeatureServer", 
+      "url" : "https://services3.arcgis.com/BU6Aadhn6tbBEdyk/ArcGIS/rest/services/GRID3_COD_schools_v1_0/FeatureServer"
+    }, 
+    {
+      "name" : "grid3_cod_settlement_extents_v4", 
+      "type" : "FeatureServer", 
+      "url" : "https://services3.arcgis.com/BU6Aadhn6tbBEdyk/ArcGIS/rest/services/grid3_cod_settlement_extents_v4/FeatureServer"
+    }, 
+    {
+      "name" : "GRID3_COD_settlement_names_v9_0", 
+      "type" : "FeatureServer", 
+      "url" : "https://services3.arcgis.com/BU6Aadhn6tbBEdyk/ArcGIS/rest/services/GRID3_COD_settlement_names_v9_0/FeatureServer"
+    }, 
+    {
+      "name" : "GRID3_COG_Settlement_Extents_v3_0", 
+      "type" : "FeatureServer", 
+      "url" : "https://services3.arcgis.com/BU6Aadhn6tbBEdyk/ArcGIS/rest/services/GRID3_COG_Settlement_Extents_v3_0/FeatureServer"
+    }, 
+    {
+      "name" : "GRID3_COM_Settlement_Extents_v3_0", 
+      "type" : "FeatureServer", 
+      "url" : "https://services3.arcgis.com/BU6Aadhn6tbBEdyk/ArcGIS/rest/services/GRID3_COM_Settlement_Extents_v3_0/FeatureServer"
+    }, 
+    {
+      "name" : "GRID3_CPV_Settlement_Extents_v3_0", 
+      "type" : "FeatureServer", 
+      "url" : "https://services3.arcgis.com/BU6Aadhn6tbBEdyk/ArcGIS/rest/services/GRID3_CPV_Settlement_Extents_v3_0/FeatureServer"
+    }, 
+    {
+      "name" : "GRID3_data_availability", 
+      "type" : "FeatureServer", 
+      "url" : "https://services3.arcgis.com/BU6Aadhn6tbBEdyk/ArcGIS/rest/services/GRID3_data_availability/FeatureServer"
+    }, 
+    {
+      "name" : "GRID3_Data_Explorer_Application_Data_view", 
+      "type" : "FeatureServer", 
+      "url" : "https://services3.arcgis.com/BU6Aadhn6tbBEdyk/ArcGIS/rest/services/GRID3_Data_Explorer_Application_Data_view/FeatureServer"
+    }, 
+    {
+      "name" : "GRID3_DJI_Settlement_Extents_v3_0", 
+      "type" : "FeatureServer", 
+      "url" : "https://services3.arcgis.com/BU6Aadhn6tbBEdyk/ArcGIS/rest/services/GRID3_DJI_Settlement_Extents_v3_0/FeatureServer"
+    }, 
+    {
+      "name" : "GRID3_ERI_Settlement_Extents_v3_0", 
+      "type" : "FeatureServer", 
+      "url" : "https://services3.arcgis.com/BU6Aadhn6tbBEdyk/ArcGIS/rest/services/GRID3_ERI_Settlement_Extents_v3_0/FeatureServer"
+    }, 
+    {
+      "name" : "GRID3_ETH_Settlement_Extents_v3_0", 
+      "type" : "FeatureServer", 
+      "url" : "https://services3.arcgis.com/BU6Aadhn6tbBEdyk/ArcGIS/rest/services/GRID3_ETH_Settlement_Extents_v3_0/FeatureServer"
+    }, 
+    {
+      "name" : "GRID3_GAB_Settlement_Extents_v3_0", 
+      "type" : "FeatureServer", 
+      "url" : "https://services3.arcgis.com/BU6Aadhn6tbBEdyk/ArcGIS/rest/services/GRID3_GAB_Settlement_Extents_v3_0/FeatureServer"
+    }, 
+    {
+      "name" : "GRID3_GHA_Settlement_Extents_v3_0", 
+      "type" : "FeatureServer", 
+      "url" : "https://services3.arcgis.com/BU6Aadhn6tbBEdyk/ArcGIS/rest/services/GRID3_GHA_Settlement_Extents_v3_0/FeatureServer"
+    }, 
+    {
+      "name" : "GRID3_GIN_Settlement_Extents_v3_0", 
+      "type" : "FeatureServer", 
+      "url" : "https://services3.arcgis.com/BU6Aadhn6tbBEdyk/ArcGIS/rest/services/GRID3_GIN_Settlement_Extents_v3_0/FeatureServer"
+    }, 
+    {
+      "name" : "GRID3_GMB_Settlement_Extents_v3_0", 
+      "type" : "FeatureServer", 
+      "url" : "https://services3.arcgis.com/BU6Aadhn6tbBEdyk/ArcGIS/rest/services/GRID3_GMB_Settlement_Extents_v3_0/FeatureServer"
+    }, 
+    {
+      "name" : "GRID3_GNB_Settlement_Extents_v3_0", 
+      "type" : "FeatureServer", 
+      "url" : "https://services3.arcgis.com/BU6Aadhn6tbBEdyk/ArcGIS/rest/services/GRID3_GNB_Settlement_Extents_v3_0/FeatureServer"
+    }, 
+    {
+      "name" : "GRID3_GNQ_Settlement_Extents_v3_0", 
+      "type" : "FeatureServer", 
+      "url" : "https://services3.arcgis.com/BU6Aadhn6tbBEdyk/ArcGIS/rest/services/GRID3_GNQ_Settlement_Extents_v3_0/FeatureServer"
+    }, 
+    {
+      "name" : "GRID3_HK_SettlementExtents_custom", 
+      "type" : "FeatureServer", 
+      "url" : "https://services3.arcgis.com/BU6Aadhn6tbBEdyk/ArcGIS/rest/services/GRID3_HK_SettlementExtents_custom/FeatureServer"
+    }, 
+    {
+      "name" : "GRID3_KEN_Settlement_Extents_v3_0", 
+      "type" : "FeatureServer", 
+      "url" : "https://services3.arcgis.com/BU6Aadhn6tbBEdyk/ArcGIS/rest/services/GRID3_KEN_Settlement_Extents_v3_0/FeatureServer"
+    }, 
+    {
+      "name" : "GRID3_LBR_Settlement_Extents_v3_0", 
+      "type" : "FeatureServer", 
+      "url" : "https://services3.arcgis.com/BU6Aadhn6tbBEdyk/ArcGIS/rest/services/GRID3_LBR_Settlement_Extents_v3_0/FeatureServer"
+    }, 
+    {
+      "name" : "GRID3_LSO_Settlement_Extents_v3_0", 
+      "type" : "FeatureServer", 
+      "url" : "https://services3.arcgis.com/BU6Aadhn6tbBEdyk/ArcGIS/rest/services/GRID3_LSO_Settlement_Extents_v3_0/FeatureServer"
+    }, 
+    {
+      "name" : "GRID3_MDG_Settlement_Extents_v3_0", 
+      "type" : "FeatureServer", 
+      "url" : "https://services3.arcgis.com/BU6Aadhn6tbBEdyk/ArcGIS/rest/services/GRID3_MDG_Settlement_Extents_v3_0/FeatureServer"
+    }, 
+    {
+      "name" : "GRID3_MLI_Settlement_Extents_v3_0", 
+      "type" : "FeatureServer", 
+      "url" : "https://services3.arcgis.com/BU6Aadhn6tbBEdyk/ArcGIS/rest/services/GRID3_MLI_Settlement_Extents_v3_0/FeatureServer"
+    }, 
+    {
+      "name" : "GRID3_MOZ_Settlement_Extents_v3_0", 
+      "type" : "FeatureServer", 
+      "url" : "https://services3.arcgis.com/BU6Aadhn6tbBEdyk/ArcGIS/rest/services/GRID3_MOZ_Settlement_Extents_v3_0/FeatureServer"
+    }, 
+    {
+      "name" : "GRID3_MRT_Settlement_Extents_v3_0", 
+      "type" : "FeatureServer", 
+      "url" : "https://services3.arcgis.com/BU6Aadhn6tbBEdyk/ArcGIS/rest/services/GRID3_MRT_Settlement_Extents_v3_0/FeatureServer"
+    }, 
+    {
+      "name" : "GRID3_MUS_Settlement_Extents_v3_0", 
+      "type" : "FeatureServer", 
+      "url" : "https://services3.arcgis.com/BU6Aadhn6tbBEdyk/ArcGIS/rest/services/GRID3_MUS_Settlement_Extents_v3_0/FeatureServer"
+    }, 
+    {
+      "name" : "GRID3_MWI_Settlement_Extents_v3_0", 
+      "type" : "FeatureServer", 
+      "url" : "https://services3.arcgis.com/BU6Aadhn6tbBEdyk/ArcGIS/rest/services/GRID3_MWI_Settlement_Extents_v3_0/FeatureServer"
+    }, 
+    {
+      "name" : "GRID3_MYT_Settlement_Extents_v3_0", 
+      "type" : "FeatureServer", 
+      "url" : "https://services3.arcgis.com/BU6Aadhn6tbBEdyk/ArcGIS/rest/services/GRID3_MYT_Settlement_Extents_v3_0/FeatureServer"
+    }, 
+    {
+      "name" : "GRID3_NAM_Settlement_Extents_v3_0", 
+      "type" : "FeatureServer", 
+      "url" : "https://services3.arcgis.com/BU6Aadhn6tbBEdyk/ArcGIS/rest/services/GRID3_NAM_Settlement_Extents_v3_0/FeatureServer"
+    }, 
+    {
+      "name" : "GRID3_NER_Settlement_Extents_v3_0", 
+      "type" : "FeatureServer", 
+      "url" : "https://services3.arcgis.com/BU6Aadhn6tbBEdyk/ArcGIS/rest/services/GRID3_NER_Settlement_Extents_v3_0/FeatureServer"
+    }, 
+    {
+      "name" : "GRID3_NGA_Ambulances", 
+      "type" : "FeatureServer", 
+      "url" : "https://services3.arcgis.com/BU6Aadhn6tbBEdyk/ArcGIS/rest/services/GRID3_NGA_Ambulances/FeatureServer"
+    }, 
+    {
+      "name" : "GRID3_NGA_Fire_Stations", 
+      "type" : "FeatureServer", 
+      "url" : "https://services3.arcgis.com/BU6Aadhn6tbBEdyk/ArcGIS/rest/services/GRID3_NGA_Fire_Stations/FeatureServer"
+    }, 
+    {
+      "name" : "GRID3_NGA_Government_Buildings", 
+      "type" : "FeatureServer", 
+      "url" : "https://services3.arcgis.com/BU6Aadhn6tbBEdyk/ArcGIS/rest/services/GRID3_NGA_Government_Buildings/FeatureServer"
+    }, 
+    {
+      "name" : "GRID3_NGA_health_facilities_v2_0", 
+      "type" : "FeatureServer", 
+      "url" : "https://services3.arcgis.com/BU6Aadhn6tbBEdyk/ArcGIS/rest/services/GRID3_NGA_health_facilities_v2_0/FeatureServer"
+    }, 
+    {
+      "name" : "GRID3_NGA_health_facility_v3_0", 
+      "type" : "FeatureServer", 
+      "url" : "https://services3.arcgis.com/BU6Aadhn6tbBEdyk/ArcGIS/rest/services/GRID3_NGA_health_facility_v3_0/FeatureServer"
+    }, 
+    {
+      "name" : "GRID3_NGA_HIV_Statistics_by_State", 
+      "type" : "FeatureServer", 
+      "url" : "https://services3.arcgis.com/BU6Aadhn6tbBEdyk/ArcGIS/rest/services/GRID3_NGA_HIV_Statistics_by_State/FeatureServer"
+    }, 
+    {
+      "name" : "GRID3_NGA_operational_wards_v3_0", 
+      "type" : "FeatureServer", 
+      "url" : "https://services3.arcgis.com/BU6Aadhn6tbBEdyk/ArcGIS/rest/services/GRID3_NGA_operational_wards_v3_0/FeatureServer"
+    }, 
+    {
+      "name" : "GRID3_NGA_Police_Stations", 
+      "type" : "FeatureServer", 
+      "url" : "https://services3.arcgis.com/BU6Aadhn6tbBEdyk/ArcGIS/rest/services/GRID3_NGA_Police_Stations/FeatureServer"
+    }, 
+    {
+      "name" : "GRID3_NGA_Post_Offices", 
+      "type" : "FeatureServer", 
+      "url" : "https://services3.arcgis.com/BU6Aadhn6tbBEdyk/ArcGIS/rest/services/GRID3_NGA_Post_Offices/FeatureServer"
+    }, 
+    {
+      "name" : "GRID3_NGA_Prisons", 
+      "type" : "FeatureServer", 
+      "url" : "https://services3.arcgis.com/BU6Aadhn6tbBEdyk/ArcGIS/rest/services/GRID3_NGA_Prisons/FeatureServer"
+    }, 
+    {
+      "name" : "GRID3_NGA_roads", 
+      "type" : "FeatureServer", 
+      "url" : "https://services3.arcgis.com/BU6Aadhn6tbBEdyk/ArcGIS/rest/services/GRID3_NGA_roads/FeatureServer"
+    }, 
+    {
+      "name" : "GRID3_NGA_settlement_extents_v4_1", 
+      "type" : "FeatureServer", 
+      "url" : "https://services3.arcgis.com/BU6Aadhn6tbBEdyk/ArcGIS/rest/services/GRID3_NGA_settlement_extents_v4_1/FeatureServer"
+    }, 
+    {
+      "name" : "GRID3_NGA_TB_Statistics_by_State", 
+      "type" : "FeatureServer", 
+      "url" : "https://services3.arcgis.com/BU6Aadhn6tbBEdyk/ArcGIS/rest/services/GRID3_NGA_TB_Statistics_by_State/FeatureServer"
+    }, 
+    {
+      "name" : "GRID3_Nigeria__Lagos__Health_Care_Facilities", 
+      "type" : "FeatureServer", 
+      "url" : "https://services3.arcgis.com/BU6Aadhn6tbBEdyk/ArcGIS/rest/services/GRID3_Nigeria__Lagos__Health_Care_Facilities/FeatureServer"
+    }, 
+    {
+      "name" : "GRID3_Nigeria__Lagos__Markets", 
+      "type" : "FeatureServer", 
+      "url" : "https://services3.arcgis.com/BU6Aadhn6tbBEdyk/ArcGIS/rest/services/GRID3_Nigeria__Lagos__Markets/FeatureServer"
+    }, 
+    {
+      "name" : "GRID3_Nigeria__Lagos__Schools", 
+      "type" : "FeatureServer", 
+      "url" : "https://services3.arcgis.com/BU6Aadhn6tbBEdyk/ArcGIS/rest/services/GRID3_Nigeria__Lagos__Schools/FeatureServer"
+    }, 
+    {
+      "name" : "GRID3_Nigeria__Lagos__Settlement_Extents_Version_01", 
+      "type" : "FeatureServer", 
+      "url" : "https://services3.arcgis.com/BU6Aadhn6tbBEdyk/ArcGIS/rest/services/GRID3_Nigeria__Lagos__Settlement_Extents_Version_01/FeatureServer"
+    }, 
+    {
+      "name" : "GRID3_Nigeria__Lagos__State_Boundary", 
+      "type" : "FeatureServer", 
+      "url" : "https://services3.arcgis.com/BU6Aadhn6tbBEdyk/ArcGIS/rest/services/GRID3_Nigeria__Lagos__State_Boundary/FeatureServer"
+    }, 
+    {
+      "name" : "GRID3_Nigeria__Ogun__Health_Care_Facilities", 
+      "type" : "FeatureServer", 
+      "url" : "https://services3.arcgis.com/BU6Aadhn6tbBEdyk/ArcGIS/rest/services/GRID3_Nigeria__Ogun__Health_Care_Facilities/FeatureServer"
+    }, 
+    {
+      "name" : "GRID3_Nigeria__Ogun__Markets", 
+      "type" : "FeatureServer", 
+      "url" : "https://services3.arcgis.com/BU6Aadhn6tbBEdyk/ArcGIS/rest/services/GRID3_Nigeria__Ogun__Markets/FeatureServer"
+    }, 
+    {
+      "name" : "GRID3_Nigeria__Ogun__Schools", 
+      "type" : "FeatureServer", 
+      "url" : "https://services3.arcgis.com/BU6Aadhn6tbBEdyk/ArcGIS/rest/services/GRID3_Nigeria__Ogun__Schools/FeatureServer"
+    }, 
+    {
+      "name" : "GRID3_Nigeria__Ogun__Settlement_Extents_Version_01", 
+      "type" : "FeatureServer", 
+      "url" : "https://services3.arcgis.com/BU6Aadhn6tbBEdyk/ArcGIS/rest/services/GRID3_Nigeria__Ogun__Settlement_Extents_Version_01/FeatureServer"
+    }, 
+    {
+      "name" : "GRID3_Nigeria__Ogun__State_Boundary", 
+      "type" : "FeatureServer", 
+      "url" : "https://services3.arcgis.com/BU6Aadhn6tbBEdyk/ArcGIS/rest/services/GRID3_Nigeria__Ogun__State_Boundary/FeatureServer"
+    }, 
+    {
+      "name" : "GRID3_Nigeria_Local_Government_Area_Boundaries_with_Names", 
+      "type" : "FeatureServer", 
+      "url" : "https://services3.arcgis.com/BU6Aadhn6tbBEdyk/ArcGIS/rest/services/GRID3_Nigeria_Local_Government_Area_Boundaries_with_Names/FeatureServer"
+    }, 
+    {
+      "name" : "GRID3_Nigeria_Markets_with_LGA_Names", 
+      "type" : "FeatureServer", 
+      "url" : "https://services3.arcgis.com/BU6Aadhn6tbBEdyk/ArcGIS/rest/services/GRID3_Nigeria_Markets_with_LGA_Names/FeatureServer"
+    }, 
+    {
+      "name" : "GRID3_Nigeria_Schools_with_LGA_Names", 
+      "type" : "FeatureServer", 
+      "url" : "https://services3.arcgis.com/BU6Aadhn6tbBEdyk/ArcGIS/rest/services/GRID3_Nigeria_Schools_with_LGA_Names/FeatureServer"
+    }, 
+    {
+      "name" : "GRID3_REU_Settlement_Extents_v3_0", 
+      "type" : "FeatureServer", 
+      "url" : "https://services3.arcgis.com/BU6Aadhn6tbBEdyk/ArcGIS/rest/services/GRID3_REU_Settlement_Extents_v3_0/FeatureServer"
+    }, 
+    {
+      "name" : "GRID3_RWA_Settlement_Extents_v3_0", 
+      "type" : "FeatureServer", 
+      "url" : "https://services3.arcgis.com/BU6Aadhn6tbBEdyk/ArcGIS/rest/services/GRID3_RWA_Settlement_Extents_v3_0/FeatureServer"
+    }, 
+    {
+      "name" : "GRID3_SDN_Settlement_Extents_v3_0", 
+      "type" : "FeatureServer", 
+      "url" : "https://services3.arcgis.com/BU6Aadhn6tbBEdyk/ArcGIS/rest/services/GRID3_SDN_Settlement_Extents_v3_0/FeatureServer"
+    }, 
+    {
+      "name" : "GRID3_SEN_Settlement_Extents_v3_0", 
+      "type" : "FeatureServer", 
+      "url" : "https://services3.arcgis.com/BU6Aadhn6tbBEdyk/ArcGIS/rest/services/GRID3_SEN_Settlement_Extents_v3_0/FeatureServer"
+    }, 
+    {
+      "name" : "GRID3_SHN_Settlement_Extents_v3_0", 
+      "type" : "FeatureServer", 
+      "url" : "https://services3.arcgis.com/BU6Aadhn6tbBEdyk/ArcGIS/rest/services/GRID3_SHN_Settlement_Extents_v3_0/FeatureServer"
+    }, 
+    {
+      "name" : "GRID3_SLE_Settlement_Extents_v3_0", 
+      "type" : "FeatureServer", 
+      "url" : "https://services3.arcgis.com/BU6Aadhn6tbBEdyk/ArcGIS/rest/services/GRID3_SLE_Settlement_Extents_v3_0/FeatureServer"
+    }, 
+    {
+      "name" : "GRID3_SLE_settlement_names_v1_0", 
+      "type" : "FeatureServer", 
+      "url" : "https://services3.arcgis.com/BU6Aadhn6tbBEdyk/ArcGIS/rest/services/GRID3_SLE_settlement_names_v1_0/FeatureServer"
+    }, 
+    {
+      "name" : "GRID3_SOM_Settlement_Extents_v3_0", 
+      "type" : "FeatureServer", 
+      "url" : "https://services3.arcgis.com/BU6Aadhn6tbBEdyk/ArcGIS/rest/services/GRID3_SOM_Settlement_Extents_v3_0/FeatureServer"
+    }, 
+    {
+      "name" : "GRID3_SSD_Settlement_Extents_v3_0", 
+      "type" : "FeatureServer", 
+      "url" : "https://services3.arcgis.com/BU6Aadhn6tbBEdyk/ArcGIS/rest/services/GRID3_SSD_Settlement_Extents_v3_0/FeatureServer"
+    }, 
+    {
+      "name" : "GRID3_STP_Settlement_Extents_v3_0", 
+      "type" : "FeatureServer", 
+      "url" : "https://services3.arcgis.com/BU6Aadhn6tbBEdyk/ArcGIS/rest/services/GRID3_STP_Settlement_Extents_v3_0/FeatureServer"
+    }, 
+    {
+      "name" : "GRID3_SWZ_Settlement_Extents_v3_0", 
+      "type" : "FeatureServer", 
+      "url" : "https://services3.arcgis.com/BU6Aadhn6tbBEdyk/ArcGIS/rest/services/GRID3_SWZ_Settlement_Extents_v3_0/FeatureServer"
+    }, 
+    {
+      "name" : "GRID3_SYC_Settlement_Extents_v3_0", 
+      "type" : "FeatureServer", 
+      "url" : "https://services3.arcgis.com/BU6Aadhn6tbBEdyk/ArcGIS/rest/services/GRID3_SYC_Settlement_Extents_v3_0/FeatureServer"
+    }, 
+    {
+      "name" : "GRID3_TCD_Settlement_Extents_v3_0", 
+      "type" : "FeatureServer", 
+      "url" : "https://services3.arcgis.com/BU6Aadhn6tbBEdyk/ArcGIS/rest/services/GRID3_TCD_Settlement_Extents_v3_0/FeatureServer"
+    }, 
+    {
+      "name" : "GRID3_TGO_Settlement_Extents_v3_0", 
+      "type" : "FeatureServer", 
+      "url" : "https://services3.arcgis.com/BU6Aadhn6tbBEdyk/ArcGIS/rest/services/GRID3_TGO_Settlement_Extents_v3_0/FeatureServer"
+    }, 
+    {
+      "name" : "GRID3_TZA_Settlement_Extents_v3_0", 
+      "type" : "FeatureServer", 
+      "url" : "https://services3.arcgis.com/BU6Aadhn6tbBEdyk/ArcGIS/rest/services/GRID3_TZA_Settlement_Extents_v3_0/FeatureServer"
+    }, 
+    {
+      "name" : "GRID3_UGA_Settlement_Extents_v3_0", 
+      "type" : "FeatureServer", 
+      "url" : "https://services3.arcgis.com/BU6Aadhn6tbBEdyk/ArcGIS/rest/services/GRID3_UGA_Settlement_Extents_v3_0/FeatureServer"
+    }, 
+    {
+      "name" : "GRID3_ZAF_Settlement_Extents_v3_0", 
+      "type" : "FeatureServer", 
+      "url" : "https://services3.arcgis.com/BU6Aadhn6tbBEdyk/ArcGIS/rest/services/GRID3_ZAF_Settlement_Extents_v3_0/FeatureServer"
+    }, 
+    {
+      "name" : "GRID3_Zambia_Operational_Points_of_Interest_Version01", 
+      "type" : "FeatureServer", 
+      "url" : "https://services3.arcgis.com/BU6Aadhn6tbBEdyk/ArcGIS/rest/services/GRID3_Zambia_Operational_Points_of_Interest_Version01/FeatureServer"
+    }, 
+    {
+      "name" : "GRID3_Zambia_Operational_Settlement_Points_and_Names_Version01", 
+      "type" : "FeatureServer", 
+      "url" : "https://services3.arcgis.com/BU6Aadhn6tbBEdyk/ArcGIS/rest/services/GRID3_Zambia_Operational_Settlement_Points_and_Names_Version01/FeatureServer"
+    }, 
+    {
+      "name" : "GRID3_ZMB_HealthFac_v01beta", 
+      "type" : "FeatureServer", 
+      "url" : "https://services3.arcgis.com/BU6Aadhn6tbBEdyk/ArcGIS/rest/services/GRID3_ZMB_HealthFac_v01beta/FeatureServer"
+    }, 
+    {
+      "name" : "GRID3_ZMB_School_v01beta", 
+      "type" : "FeatureServer", 
+      "url" : "https://services3.arcgis.com/BU6Aadhn6tbBEdyk/ArcGIS/rest/services/GRID3_ZMB_School_v01beta/FeatureServer"
+    }, 
+    {
+      "name" : "GRID3_ZMB_Settlement_Extents_v3_0", 
+      "type" : "FeatureServer", 
+      "url" : "https://services3.arcgis.com/BU6Aadhn6tbBEdyk/ArcGIS/rest/services/GRID3_ZMB_Settlement_Extents_v3_0/FeatureServer"
+    }, 
+    {
+      "name" : "GRID3_ZWE_Settlement_Extents_v3_0", 
+      "type" : "FeatureServer", 
+      "url" : "https://services3.arcgis.com/BU6Aadhn6tbBEdyk/ArcGIS/rest/services/GRID3_ZWE_Settlement_Extents_v3_0/FeatureServer"
+    }, 
+    {
+      "name" : "IDP_sites_in_Nigeria", 
+      "type" : "FeatureServer", 
+      "url" : "https://services3.arcgis.com/BU6Aadhn6tbBEdyk/ArcGIS/rest/services/IDP_sites_in_Nigeria/FeatureServer"
+    }, 
+    {
+      "name" : "Jigawa_DH_and_settlements_to_be_collected_WFL1", 
+      "type" : "FeatureServer", 
+      "url" : "https://services3.arcgis.com/BU6Aadhn6tbBEdyk/ArcGIS/rest/services/Jigawa_DH_and_settlements_to_be_collected_WFL1/FeatureServer"
+    }, 
+    {
+      "name" : "Join_Features_to_District_Boundary", 
+      "type" : "FeatureServer", 
+      "url" : "https://services3.arcgis.com/BU6Aadhn6tbBEdyk/ArcGIS/rest/services/Join_Features_to_District_Boundary/FeatureServer"
+    }, 
+    {
+      "name" : "Lusaka_Townships_Risk_Layers", 
+      "type" : "FeatureServer", 
+      "url" : "https://services3.arcgis.com/BU6Aadhn6tbBEdyk/ArcGIS/rest/services/Lusaka_Townships_Risk_Layers/FeatureServer"
+    }, 
+    {
+      "name" : "main_GRID3_NGA_operational_wards_v2_0", 
+      "type" : "FeatureServer", 
+      "url" : "https://services3.arcgis.com/BU6Aadhn6tbBEdyk/ArcGIS/rest/services/main_GRID3_NGA_operational_wards_v2_0/FeatureServer"
+    }, 
+    {
+      "name" : "Map", 
+      "type" : "FeatureServer", 
+      "url" : "https://services3.arcgis.com/BU6Aadhn6tbBEdyk/ArcGIS/rest/services/Map/FeatureServer"
+    }, 
+    {
+      "name" : "Markets_in_Nigeria", 
+      "type" : "FeatureServer", 
+      "url" : "https://services3.arcgis.com/BU6Aadhn6tbBEdyk/ArcGIS/rest/services/Markets_in_Nigeria/FeatureServer"
+    }, 
+    {
+      "name" : "Mosques_in_Nigeria", 
+      "type" : "FeatureServer", 
+      "url" : "https://services3.arcgis.com/BU6Aadhn6tbBEdyk/ArcGIS/rest/services/Mosques_in_Nigeria/FeatureServer"
+    }, 
+    {
+      "name" : "Mozambique_COVID_19_Risk_Index_Profiles_and_Indicators_per_District", 
+      "type" : "FeatureServer", 
+      "url" : "https://services3.arcgis.com/BU6Aadhn6tbBEdyk/ArcGIS/rest/services/Mozambique_COVID_19_Risk_Index_Profiles_and_Indicators_per_District/FeatureServer"
+    }, 
+    {
+      "name" : "Mozambique_COVID_19_Risk_Index_Profiles_and_Indicators_per_Province", 
+      "type" : "FeatureServer", 
+      "url" : "https://services3.arcgis.com/BU6Aadhn6tbBEdyk/ArcGIS/rest/services/Mozambique_COVID_19_Risk_Index_Profiles_and_Indicators_per_Province/FeatureServer"
+    }, 
+    {
+      "name" : "Mozambique_Social_Distancing_Index_Version_1_0", 
+      "type" : "FeatureServer", 
+      "url" : "https://services3.arcgis.com/BU6Aadhn6tbBEdyk/ArcGIS/rest/services/Mozambique_Social_Distancing_Index_Version_1_0/FeatureServer"
+    }, 
+    {
+      "name" : "Namibia_Social_Distancing_Index_Version_1_0", 
+      "type" : "FeatureServer", 
+      "url" : "https://services3.arcgis.com/BU6Aadhn6tbBEdyk/ArcGIS/rest/services/Namibia_Social_Distancing_Index_Version_1_0/FeatureServer"
+    }, 
+    {
+      "name" : "NGA_LGA_Boundaries_2", 
+      "type" : "FeatureServer", 
+      "url" : "https://services3.arcgis.com/BU6Aadhn6tbBEdyk/ArcGIS/rest/services/NGA_LGA_Boundaries_2/FeatureServer"
+    }, 
+    {
+      "name" : "NGA_State_Boundaries_V2", 
+      "type" : "FeatureServer", 
+      "url" : "https://services3.arcgis.com/BU6Aadhn6tbBEdyk/ArcGIS/rest/services/NGA_State_Boundaries_V2/FeatureServer"
+    }, 
+    {
+      "name" : "NGA_Total_COVID_Risk", 
+      "type" : "FeatureServer", 
+      "url" : "https://services3.arcgis.com/BU6Aadhn6tbBEdyk/ArcGIS/rest/services/NGA_Total_COVID_Risk/FeatureServer"
+    }, 
+    {
+      "name" : "NGA_Ward_Boundaries", 
+      "type" : "FeatureServer", 
+      "url" : "https://services3.arcgis.com/BU6Aadhn6tbBEdyk/ArcGIS/rest/services/NGA_Ward_Boundaries/FeatureServer"
+    }, 
+    {
+      "name" : "NGA_ZamfaraState_HF_5kmBuff_Pop", 
+      "type" : "FeatureServer", 
+      "url" : "https://services3.arcgis.com/BU6Aadhn6tbBEdyk/ArcGIS/rest/services/NGA_ZamfaraState_HF_5kmBuff_Pop/FeatureServer"
+    }, 
+    {
+      "name" : "Nigeria__Lagos__COVAX_Vaccination_Sites", 
+      "type" : "FeatureServer", 
+      "url" : "https://services3.arcgis.com/BU6Aadhn6tbBEdyk/ArcGIS/rest/services/Nigeria__Lagos__COVAX_Vaccination_Sites/FeatureServer"
+    }, 
+    {
+      "name" : "Nigeria__Lagos__COVAX_Vaccination_Sites_2km_Buffer", 
+      "type" : "FeatureServer", 
+      "url" : "https://services3.arcgis.com/BU6Aadhn6tbBEdyk/ArcGIS/rest/services/Nigeria__Lagos__COVAX_Vaccination_Sites_2km_Buffer/FeatureServer"
+    }, 
+    {
+      "name" : "Nigeria__Ogun__COVAX_Vaccination_Sites", 
+      "type" : "FeatureServer", 
+      "url" : "https://services3.arcgis.com/BU6Aadhn6tbBEdyk/ArcGIS/rest/services/Nigeria__Ogun__COVAX_Vaccination_Sites/FeatureServer"
+    }, 
+    {
+      "name" : "Nigeria__Ogun__COVAX_Vaccination_Sites_2km_Buffer", 
+      "type" : "FeatureServer", 
+      "url" : "https://services3.arcgis.com/BU6Aadhn6tbBEdyk/ArcGIS/rest/services/Nigeria__Ogun__COVAX_Vaccination_Sites_2km_Buffer/FeatureServer"
+    }, 
+    {
+      "name" : "Nigeria_Existing_Health_Care_Facilities", 
+      "type" : "FeatureServer", 
+      "url" : "https://services3.arcgis.com/BU6Aadhn6tbBEdyk/ArcGIS/rest/services/Nigeria_Existing_Health_Care_Facilities/FeatureServer"
+    }, 
+    {
+      "name" : "Nigeria_Suggested_COVID19_Sites", 
+      "type" : "FeatureServer", 
+      "url" : "https://services3.arcgis.com/BU6Aadhn6tbBEdyk/ArcGIS/rest/services/Nigeria_Suggested_COVID19_Sites/FeatureServer"
+    }, 
+    {
+      "name" : "Nigeria_Suggested_COVID19_Sites_2km_Buffer", 
+      "type" : "FeatureServer", 
+      "url" : "https://services3.arcgis.com/BU6Aadhn6tbBEdyk/ArcGIS/rest/services/Nigeria_Suggested_COVID19_Sites_2km_Buffer/FeatureServer"
+    }, 
+    {
+      "name" : "OSM_rivers", 
+      "type" : "FeatureServer", 
+      "url" : "https://services3.arcgis.com/BU6Aadhn6tbBEdyk/ArcGIS/rest/services/OSM_rivers/FeatureServer"
+    }, 
+    {
+      "name" : "OSM_rivers_2km_buffer", 
+      "type" : "FeatureServer", 
+      "url" : "https://services3.arcgis.com/BU6Aadhn6tbBEdyk/ArcGIS/rest/services/OSM_rivers_2km_buffer/FeatureServer"
+    }, 
+    {
+      "name" : "Schools_in_Nigeria", 
+      "type" : "FeatureServer", 
+      "url" : "https://services3.arcgis.com/BU6Aadhn6tbBEdyk/ArcGIS/rest/services/Schools_in_Nigeria/FeatureServer"
+    }, 
+    {
+      "name" : "Settlements_in_Nigeria", 
+      "type" : "FeatureServer", 
+      "url" : "https://services3.arcgis.com/BU6Aadhn6tbBEdyk/ArcGIS/rest/services/Settlements_in_Nigeria/FeatureServer"
+    }, 
+    {
+      "name" : "Sierra_Leone_Social_Distancing_Index_Version_1_0", 
+      "type" : "FeatureServer", 
+      "url" : "https://services3.arcgis.com/BU6Aadhn6tbBEdyk/ArcGIS/rest/services/Sierra_Leone_Social_Distancing_Index_Version_1_0/FeatureServer"
+    }, 
+    {
+      "name" : "sle_htlfac_grid3_v01", 
+      "type" : "FeatureServer", 
+      "url" : "https://services3.arcgis.com/BU6Aadhn6tbBEdyk/ArcGIS/rest/services/sle_htlfac_grid3_v01/FeatureServer"
+    }, 
+    {
+      "name" : "Socioeconomic_Vulnerability_Profile_by_LGA", 
+      "type" : "FeatureServer", 
+      "url" : "https://services3.arcgis.com/BU6Aadhn6tbBEdyk/ArcGIS/rest/services/Socioeconomic_Vulnerability_Profile_by_LGA/FeatureServer"
+    }, 
+    {
+      "name" : "Spatially_Integrated_Displacement_Datasets_for_Nigeria_v1", 
+      "type" : "FeatureServer", 
+      "url" : "https://services3.arcgis.com/BU6Aadhn6tbBEdyk/ArcGIS/rest/services/Spatially_Integrated_Displacement_Datasets_for_Nigeria_v1/FeatureServer"
+    }, 
+    {
+      "name" : "Spatially_Integrated_Displacement_Datasets_for_the_Democratic_Republic_of_the_Congo_v1", 
+      "type" : "FeatureServer", 
+      "url" : "https://services3.arcgis.com/BU6Aadhn6tbBEdyk/ArcGIS/rest/services/Spatially_Integrated_Displacement_Datasets_for_the_Democratic_Republic_of_the_Congo_v1/FeatureServer"
+    }, 
+    {
+      "name" : "Total_COVID_Risk_per_Ward", 
+      "type" : "FeatureServer", 
+      "url" : "https://services3.arcgis.com/BU6Aadhn6tbBEdyk/ArcGIS/rest/services/Total_COVID_Risk_per_Ward/FeatureServer"
+    }, 
+    {
+      "name" : "Total_COVID_Risk_states", 
+      "type" : "FeatureServer", 
+      "url" : "https://services3.arcgis.com/BU6Aadhn6tbBEdyk/ArcGIS/rest/services/Total_COVID_Risk_states/FeatureServer"
+    }, 
+    {
+      "name" : "Village_heads_in_Nigeria", 
+      "type" : "FeatureServer", 
+      "url" : "https://services3.arcgis.com/BU6Aadhn6tbBEdyk/ArcGIS/rest/services/Village_heads_in_Nigeria/FeatureServer"
+    }, 
+    {
+      "name" : "Water_points_in_Nigeria", 
+      "type" : "FeatureServer", 
+      "url" : "https://services3.arcgis.com/BU6Aadhn6tbBEdyk/ArcGIS/rest/services/Water_points_in_Nigeria/FeatureServer"
+    }, 
+    {
+      "name" : "Zambia_Administrative_Boundaries_Districts_2020", 
+      "type" : "FeatureServer", 
+      "url" : "https://services3.arcgis.com/BU6Aadhn6tbBEdyk/ArcGIS/rest/services/Zambia_Administrative_Boundaries_Districts_2020/FeatureServer"
+    }, 
+    {
+      "name" : "Zambia_Flood_Prone_Districts", 
+      "type" : "FeatureServer", 
+      "url" : "https://services3.arcgis.com/BU6Aadhn6tbBEdyk/ArcGIS/rest/services/Zambia_Flood_Prone_Districts/FeatureServer"
+    }, 
+    {
+      "name" : "Zambia_Fraym_Risk_Aggregations", 
+      "type" : "FeatureServer", 
+      "url" : "https://services3.arcgis.com/BU6Aadhn6tbBEdyk/ArcGIS/rest/services/Zambia_Fraym_Risk_Aggregations/FeatureServer"
+    }, 
+    {
+      "name" : "Zambia_Provinces", 
+      "type" : "FeatureServer", 
+      "url" : "https://services3.arcgis.com/BU6Aadhn6tbBEdyk/ArcGIS/rest/services/Zambia_Provinces/FeatureServer"
+    }, 
+    {
+      "name" : "Zambia_Risk_Layers_Aggregated_Districts_Provinces", 
+      "type" : "FeatureServer", 
+      "url" : "https://services3.arcgis.com/BU6Aadhn6tbBEdyk/ArcGIS/rest/services/Zambia_Risk_Layers_Aggregated_Districts_Provinces/FeatureServer"
+    }, 
+    {
+      "name" : "Zambia_vaccination_sites_20220501", 
+      "type" : "FeatureServer", 
+      "url" : "https://services3.arcgis.com/BU6Aadhn6tbBEdyk/ArcGIS/rest/services/Zambia_vaccination_sites_20220501/FeatureServer"
+    }, 
+    {
+      "name" : "Zambia_vaccination_sites_20220616_500_or_more", 
+      "type" : "FeatureServer", 
+      "url" : "https://services3.arcgis.com/BU6Aadhn6tbBEdyk/ArcGIS/rest/services/Zambia_vaccination_sites_20220616_500_or_more/FeatureServer"
+    }, 
+    {
+      "name" : "Zambia_wetlands_lakes", 
+      "type" : "FeatureServer", 
+      "url" : "https://services3.arcgis.com/BU6Aadhn6tbBEdyk/ArcGIS/rest/services/Zambia_wetlands_lakes/FeatureServer"
+    }, 
+    {
+      "name" : "ZMB_EPI_Forest_Reserve", 
+      "type" : "FeatureServer", 
+      "url" : "https://services3.arcgis.com/BU6Aadhn6tbBEdyk/ArcGIS/rest/services/ZMB_EPI_Forest_Reserve/FeatureServer"
+    }, 
+    {
+      "name" : "ZMB_EPI_Health_Facility_POI", 
+      "type" : "FeatureServer", 
+      "url" : "https://services3.arcgis.com/BU6Aadhn6tbBEdyk/ArcGIS/rest/services/ZMB_EPI_Health_Facility_POI/FeatureServer"
+    }, 
+    {
+      "name" : "ZMB_EPI_HFCA_Population_Distance", 
+      "type" : "FeatureServer", 
+      "url" : "https://services3.arcgis.com/BU6Aadhn6tbBEdyk/ArcGIS/rest/services/ZMB_EPI_HFCA_Population_Distance/FeatureServer"
+    }, 
+    {
+      "name" : "ZMB_EPI_Miscellaneous", 
+      "type" : "FeatureServer", 
+      "url" : "https://services3.arcgis.com/BU6Aadhn6tbBEdyk/ArcGIS/rest/services/ZMB_EPI_Miscellaneous/FeatureServer"
+    }, 
+    {
+      "name" : "ZMB_EPI_OpenStreetMap_Roads", 
+      "type" : "FeatureServer", 
+      "url" : "https://services3.arcgis.com/BU6Aadhn6tbBEdyk/ArcGIS/rest/services/ZMB_EPI_OpenStreetMap_Roads/FeatureServer"
+    }, 
+    {
+      "name" : "ZMB_EPI_Province", 
+      "type" : "FeatureServer", 
+      "url" : "https://services3.arcgis.com/BU6Aadhn6tbBEdyk/ArcGIS/rest/services/ZMB_EPI_Province/FeatureServer"
+    }, 
+    {
+      "name" : "ZMB_EPI_School", 
+      "type" : "FeatureServer", 
+      "url" : "https://services3.arcgis.com/BU6Aadhn6tbBEdyk/ArcGIS/rest/services/ZMB_EPI_School/FeatureServer"
+    }, 
+    {
+      "name" : "ZMB_EPI_Settlement_Extents", 
+      "type" : "FeatureServer", 
+      "url" : "https://services3.arcgis.com/BU6Aadhn6tbBEdyk/ArcGIS/rest/services/ZMB_EPI_Settlement_Extents/FeatureServer"
+    }, 
+    {
+      "name" : "ZMB_EPI_Settlement_Points", 
+      "type" : "FeatureServer", 
+      "url" : "https://services3.arcgis.com/BU6Aadhn6tbBEdyk/ArcGIS/rest/services/ZMB_EPI_Settlement_Points/FeatureServer"
+    }, 
+    {
+      "name" : "ZMB_SocialDistancing_v1_0_index", 
+      "type" : "FeatureServer", 
+      "url" : "https://services3.arcgis.com/BU6Aadhn6tbBEdyk/ArcGIS/rest/services/ZMB_SocialDistancing_v1_0_index/FeatureServer"
+    }, 
+    {
+      "name" : "GRID3_COD_NK_geospatial_data_layers", 
+      "type" : "FeatureServer", 
+      "url" : "https://services3.arcgis.com/BU6Aadhn6tbBEdyk/ArcGIS/rest/services/GRID3_COD_NK_geospatial_data_layers/FeatureServer"
+    }
+  ]
+}

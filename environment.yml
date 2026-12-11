@@ -11,5 +11,6 @@ dependencies:
   - ipykernel>=6.0
   - nb_conda_kernels
   - uv
+  - pytest>=8.0
   - pip:
-      []
+      - ezesri>=0.3.5

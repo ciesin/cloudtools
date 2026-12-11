@@ -5,11 +5,16 @@ Dissolve a pagename-enriched airesante FGB into four nested admin-level FGB file
 For each admin level (province -> antenne -> zonesante -> airesante):
   - Groups by pagename_X
   - Unions geometry (ST_Union_Agg)
-  - Preserves parent pagename fields via MIN()
+  - Preserves parent pagename_X and grid3id_X fields via MIN() (safe: every row
+    in a group shares identical ancestor values, since airesante -> zonesante ->
+    antenne -> province is many-to-one going up)
   - Explodes MULTIPOLYGON -> POLYGON (for QGIS single-part atlas pagination)
   - Recomputes Shape__Area and Shape__Length per part
 
-Run 1_addPageName.py first to add pagename_* fields to the source FGB.
+Run 1_addPageName.py first to add pagename_* and grid3id_* fields to the source
+FGB (pass --province-fgb/--antenne-fgb/--zonesante-fgb there to get the full
+grid3id_province/grid3id_antenne/grid3id_zonesante/grid3id_airesante lineage;
+any level left unspecified there is just absent here, not an error).
 
 Small disconnected parts (lake islands, geometry fragments) are absorbed into the
 nearest significant part by centroid distance, so they don't generate separate atlas
@@ -46,19 +51,25 @@ LEVELS = [
     {
         "level": "province",
         "pagename_field": "pagename_province",
-        "own_fields": ["pays", "iso3", "province", "prov_uid"],
+        "own_fields": ["pays", "iso3", "province", "prov_uid", "grid3id_province"],
         "parent_pagenames": [],
     },
     {
         "level": "antenne",
         "pagename_field": "pagename_antenne",
-        "own_fields": ["pays", "iso3", "province", "prov_uid", "antenne"],
+        "own_fields": [
+            "pays", "iso3", "province", "prov_uid", "antenne",
+            "grid3id_province", "grid3id_antenne",
+        ],
         "parent_pagenames": ["pagename_province"],
     },
     {
         "level": "zonesante",
         "pagename_field": "pagename_zonesante",
-        "own_fields": ["pays", "iso3", "province", "prov_uid", "antenne", "zonesante", "zs_uid"],
+        "own_fields": [
+            "pays", "iso3", "province", "prov_uid", "antenne", "zonesante", "zs_uid",
+            "grid3id_province", "grid3id_antenne", "grid3id_zonesante",
+        ],
         "parent_pagenames": ["pagename_province", "pagename_antenne"],
     },
     {
@@ -68,12 +79,15 @@ LEVELS = [
             "pays", "iso3", "province", "prov_uid",
             "antenne", "zonesante", "zs_uid",
             "airesante", "as_uid", "asnom_alt",
+            "grid3id_province", "grid3id_antenne", "grid3id_zonesante", "grid3id_airesante",
         ],
         "parent_pagenames": ["pagename_province", "pagename_antenne", "pagename_zonesante"],
     },
 ]
 
-METADATA_FIELDS = ["date", "edit_par", "grid3id", "source_acronym", "sourceid"]
+# Each admin level's own grid3id is level-scoped (see 1_addPageName.py), so it is
+# carried per-level via own_fields above, not aggregated here as one ambiguous column.
+METADATA_FIELDS = ["date", "edit_par", "source_acronym", "sourceid"]
 
 
 def fmt(t0: float) -> str:
