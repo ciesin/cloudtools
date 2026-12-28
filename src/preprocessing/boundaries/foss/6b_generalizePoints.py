@@ -1,18 +1,23 @@
 #!/usr/bin/env python3
 """
-Generalise health facility points at multiple map scales using HDBSCAN
-clustering within pagename_airesante zones.
+Generalise POI points at multiple map scales using DBSCAN clustering within
+pagename_airesante zones.
 
 For each scale, points within each airesante boundary are clustered by
 geographic proximity (haversine distance). Within each cluster exactly one
-point is retained — the one with the highest facility tier (lowest priority
-number). Unclustered (noise) points are always kept.
+point is retained. For themes with a tiering field (currently health
+facilities, via esstype) the highest-tier point is kept; other themes (e.g.
+settlement_names) have no tiering field yet, so every point is weighted
+equally and thinning just keeps one point per cluster — a generic density
+reduction until a real priority column is added for that theme. Unclustered
+(noise) points are always kept.
 
 Ported from X_HDBscan.py (arcpy-based). Key differences:
   - scikit-learn HDBSCAN instead of the standalone hdbscan package
   - Haversine metric on EPSG:4326 coordinates (no reprojection needed)
   - FlatGeobuf output instead of ESRI GDB
-  - clusterPriority derived at runtime from esstype — no pre-computed field needed
+  - clusterPriority derived at runtime from esstype (when present) — no
+    pre-computed field needed
 
 Requires: scikit-learn>=1.3, geopandas>=1.0, pyogrio, numpy
 
@@ -22,7 +27,8 @@ Usage:
       [--scales 10k,50k,100k,250k,500k,750k]
 
 Input:  pagename-enriched point FGB (output of 6_spatialJoinPOI.py)
-        Must contain: esstype, pagename_airesante, lat, lon (or geometry)
+        Must contain: pagename_airesante, lat, lon (or geometry).
+        esstype is used for tiering when present, but is not required.
 Output: one FGB per scale, e.g.
         GRID3_COD_health_facilities_v8_0_pagename_gen_250k.fgb
 """
@@ -40,6 +46,8 @@ EARTH_RADIUS_M = 6_371_000
 
 # Priority mapping: lower number = higher priority = kept when cluster is thinned.
 # Spellings match the actual esstype values in GRID3 COD health facilities data.
+# Only consulted when the input has an 'esstype' column (health_facilities);
+# themes without it get a uniform DEFAULT_PRIORITY — see _priority() below.
 ESSTYPE_PRIORITY: dict[str, int] = {
     "Hôpital Général de Référence":      1,
     "Centre Hopitalier":                  2,   # data spelling (no accent on Hopitalier)
@@ -74,8 +82,19 @@ def fmt(t0: float) -> str:
     return f"{s/60:.1f}m" if s >= 60 else f"{s:.1f}s"
 
 
-def _priority(esstype_series):
-    return esstype_series.map(ESSTYPE_PRIORITY).fillna(DEFAULT_PRIORITY).astype(int)
+def _priority(gdf: gpd.GeoDataFrame):
+    """
+    Per-row keep-priority (lower = kept preferentially within a cluster).
+
+    Uses esstype tiering when the column is present (health_facilities).
+    Themes without a tiering field yet (e.g. settlement_names) get a
+    uniform priority, so thinning just keeps one point per cluster (the
+    first in file order) — a placeholder until a real priority column is
+    added for that theme.
+    """
+    if "esstype" in gdf.columns:
+        return gdf["esstype"].map(ESSTYPE_PRIORITY).fillna(DEFAULT_PRIORITY).astype(int)
+    return DEFAULT_PRIORITY
 
 
 def generalize(
@@ -94,7 +113,7 @@ def generalize(
     epsilon_rad = distance_m / EARTH_RADIUS_M
 
     gdf = gdf.copy()
-    gdf["_priority"] = _priority(gdf["esstype"] if "esstype" in gdf.columns else gdf.get("esstype"))
+    gdf["_priority"] = _priority(gdf)
 
     # Use lat/lon columns if available, otherwise fall back to geometry centroid
     if "lat" in gdf.columns and "lon" in gdf.columns:

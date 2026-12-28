@@ -9,7 +9,7 @@ PYTHON ?= python3
 # directory per theme, each holding one GPKG per province. No sane default
 # across machines/data drops; must be set, e.g.:
 #   make RAW_DIR=/mnt/d/.../GRID3_COD_v10/gpkg all
-RAW_DIR ?=
+RAW_DIR ?= 
 
 # Theme subdirectory names under RAW_DIR, keyed by this pipeline's internal
 # admin-level/POI-theme names (two of these differ from the internal name).
@@ -42,10 +42,13 @@ GEN_SCALES        ?= 10k,50k,100k,250k,500k,750k
 GPKG_NAME ?= $(PREFIX)_$(VERSION)_$(DATE).gpkg
 
 # x_optimizePageScales.py: page sizes to compute scale_<key> for (keys from
-# its own PAGES dict), and an optional override of its allowed-scales
-# whitelist file (leave empty to use the script's own default/fallback).
-SCALE_PAGES ?= a2,a0
-SCALES_FILE ?=
+# its own PAGES dict), an optional override of its allowed-scales whitelist
+# file (leave empty to use the script's own default/fallback), and the
+# safety margin fraction it shrinks the usable frame by before fitting so
+# pages don't come out clipped (0.03 = 3%; see the script's own default/docs).
+SCALE_PAGES           ?= a2,a0
+SCALES_FILE            ?= 
+SCALE_MARGIN_FRACTION ?= 0.01
 
 # Optional join-stats inputs (make join-stats LEVEL=... STATS=... [FIELD=...])
 FIELD ?= pagename_$(LEVEL)

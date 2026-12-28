@@ -35,7 +35,7 @@ include config.mk
 
 NESTED_LEVELS := province antenne zonesante airesante
 POI_THEMES    := health_facilities settlement_names
-GEN_THEMES    := health_facilities
+GEN_THEMES    := health_facilities settlement_names
 
 LINES_FGBS            := $(foreach lvl,$(NESTED_LEVELS),$(OUTPUT_DIR)/$(PREFIX)_$(lvl)_nested_$(VERSION)_pagename_$(DATE)_lines.fgb)
 ORIENTATION_STAMP     := $(STAMP_DIR)/orientation.stamp
@@ -124,9 +124,12 @@ $(foreach poi,$(POI_THEMES),$(eval $(call POI_THEME_RULES,$(poi))))
 
 JOINED_POIS := $(foreach poi,$(POI_THEMES),$(JOINED_$(poi)))
 
-# ---- Step 6b: multi-scale point generalisation (health_facilities only) ----
-$(GENERALIZE_STAMP): $(JOINED_health_facilities) | $(STAMP_DIR)
-	$(PYTHON) 6b_generalizePoints.py $(JOINED_health_facilities) $(GEN_DIR) --scales $(GEN_SCALES)
+# ---- Step 6b: multi-scale point generalisation, same scale levels for
+# every theme in GEN_THEMES ----
+GENERALIZE_INPUTS := $(foreach poi,$(GEN_THEMES),$(JOINED_$(poi)))
+
+$(GENERALIZE_STAMP): $(GENERALIZE_INPUTS) | $(STAMP_DIR)
+	$(foreach poi,$(GEN_THEMES),$(PYTHON) 6b_generalizePoints.py $(JOINED_$(poi)) $(GEN_DIR) --scales $(GEN_SCALES);)
 	touch $@
 
 # ---- Step 7: export everything into one GeoPackage ----
@@ -142,7 +145,8 @@ $(GPKG): $(LINES_FGBS) $(ORIENTATION_STAMP) $(JOINED_POIS) $(GENERALIZE_STAMP)
 # rather than erroring like a hard prerequisite would.
 SCALES_FILE_RESOLVED := $(or $(SCALES_FILE),grid3_scales.txt)
 $(OPTIMIZE_SCALES_STAMP): $(GPKG) $(wildcard $(SCALES_FILE_RESOLVED)) | $(STAMP_DIR)
-	$(PYTHON) x_optimizePageScales.py $(GPKG) --pages-to-calc $(SCALE_PAGES) $(SCALES_FILE_FLAG)
+	$(PYTHON) x_optimizePageScales.py $(GPKG) --pages-to-calc $(SCALE_PAGES) $(SCALES_FILE_FLAG) \
+		--margin-fraction $(SCALE_MARGIN_FRACTION)
 	touch $@
 
 optimize-scales: $(OPTIMIZE_SCALES_STAMP)

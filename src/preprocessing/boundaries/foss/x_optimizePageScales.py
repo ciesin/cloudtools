@@ -23,16 +23,24 @@ Usage
 -----
   python x_optimizePageScales.py path/to.gpkg [--layer NAME]
       [--pages-to-calc a2,a0] [--scales-file path] [--min-scale N] [--max-scale N]
-      [--skip-existing] [--no-overwrite] [--no-orientation] [--lenient]
+      [--margin-fraction F] [--skip-existing] [--no-overwrite] [--no-orientation] [--lenient]
 
   --layer       Process only this layer (default: every polygon layer in the GPKG)
   --pages-to-calc  Comma-separated keys from PAGES below (default: a2,a0)
+  --margin-fraction  Safety margin shrinking the usable frame on each axis before
+                   fitting (default: 0.03 = 3%), so the AOI never sits flush
+                   against the neatline. Pass 0 to disable.
 
 Notes
 -----
 - Extent-based fit (axis-aligned bounding box).
 - If spatial reference is geographic (degrees), latitude-adjusted conversions
-  are used. Prefer a projected CRS for best accuracy.
+  are used, evaluated at the extent's own latitude closest to the equator
+  (not the centroid) so ground width is never underestimated for shapes
+  spanning a wide latitude range. Prefer a projected CRS for best accuracy.
+- A configurable margin fraction (default 3%) shrinks the usable frame before
+  fitting, so the computed scale leaves a visible gutter around the AOI
+  instead of fitting it exactly flush against the frame edges.
 - Changes are flushed when the dataset is closed at the end of each layer.
 """
 
@@ -143,6 +151,10 @@ def parse_args() -> argparse.Namespace:
                         help=f"Allowed-scales whitelist, one per line (default: {DEFAULT_SCALES_FILE})")
     parser.add_argument("--min-scale", type=int, default=None, metavar="N")
     parser.add_argument("--max-scale", type=int, default=None, metavar="N")
+    parser.add_argument("--margin-fraction", type=float, default=0.03, metavar="F",
+                        help="Safety margin: shrink the usable frame by this fraction on "
+                             "each axis before fitting, so the AOI never sits flush against "
+                             "the neatline (default: 0.03 = 3%%). 0 disables the margin.")
     parser.add_argument("--skip-existing", action="store_true",
                         help="Skip features that already have a value > 0 in every output field")
     parser.add_argument("--no-overwrite", action="store_true",
@@ -160,10 +172,11 @@ class ScaleCalculator:
     """Encapsulates scale calculation logic with optimizations."""
 
     def __init__(self, allowed_scales: List[int], min_scale: Optional[int] = None,
-                 max_scale: Optional[int] = None):
+                 max_scale: Optional[int] = None, margin_fraction: float = 0.0):
         self.allowed_scales = sorted(allowed_scales)
         self.min_scale = min_scale
         self.max_scale = max_scale
+        self.margin_fraction = margin_fraction
 
     def round_up_to_allowed(self, required_scale: float) -> int:
         """Return smallest allowed scale >= required_scale (binary search)."""
@@ -174,10 +187,15 @@ class ScaleCalculator:
 
         idx = bisect_left(self.allowed_scales, required_scale)
         if idx >= len(self.allowed_scales):
+            # No allowed scale is large (zoomed-out) enough — this is the one
+            # case where containment can't be guaranteed from the whitelist
+            # alone, so flag it rather than silently returning the best we have.
+            print(
+                f"  WARNING: required scale 1:{required_scale:,.0f} exceeds the "
+                f"largest allowed scale 1:{self.allowed_scales[-1]:,} — falling back "
+                "to it, but the AOI's bounding box may not fully fit on the page."
+            )
             return int(self.allowed_scales[-1])
-        candidate = float(self.allowed_scales[idx])
-        if math.isclose(candidate, float(required_scale), rel_tol=1e-12, abs_tol=1e-6):
-            return int(candidate)
         return int(self.allowed_scales[idx])
 
     def required_scale_for_extent(self, width_units: float, height_units: float,
@@ -192,8 +210,18 @@ class ScaleCalculator:
         ground_width_mm = width_units * mm_per_unit_x
         ground_height_mm = height_units * mm_per_unit_y
 
-        scale_for_width = ground_width_mm / frame_w_mm
-        scale_for_height = ground_height_mm / frame_h_mm
+        # Shrink the usable frame by the safety margin so the fitted extent
+        # never sits flush against the neatline — the bare fit below is
+        # otherwise exact-tangent (zero margin), with no room to absorb the
+        # approximation error inherent in extent/CRS math, stroke widths, or
+        # rounding up to the nearest allowed scale.
+        usable_w_mm = frame_w_mm * (1.0 - self.margin_fraction)
+        usable_h_mm = frame_h_mm * (1.0 - self.margin_fraction)
+        if usable_w_mm <= 0 or usable_h_mm <= 0:
+            usable_w_mm, usable_h_mm = frame_w_mm, frame_h_mm
+
+        scale_for_width = ground_width_mm / usable_w_mm
+        scale_for_height = ground_height_mm / usable_h_mm
         required_scale = max(scale_for_width, scale_for_height)
 
         if not isfinite(required_scale) or required_scale <= 0:
@@ -223,6 +251,26 @@ def _meters_per_unit(srs: "osr.SpatialReference",
             return (float(mpu), float(mpu))
     except Exception:
         return (1.0, 1.0)
+
+
+def _conservative_latitude(min_lat: float, max_lat: float) -> float:
+    """
+    Return the latitude within [min_lat, max_lat] closest to the equator.
+
+    For a geographic CRS, meters-per-degree-longitude shrinks as cos(lat)
+    shrinks with |lat|. Using a single centroid latitude to convert a
+    feature's longitude extent to ground meters underestimates the true
+    ground width whenever the feature spans a wide latitude range — exactly
+    the case for north-south (PORTRAIT) elongated shapes, since the edge
+    closer to the equator is wider in real meters-per-degree than the
+    centroid suggests. Evaluating cos(lat) at the closest-to-equator edge
+    instead (maximum cos(lat) achievable anywhere inside the extent) means
+    the resulting ground-width-in-mm is never an underestimate for any
+    point inside the bounding box.
+    """
+    if min_lat <= 0.0 <= max_lat:
+        return 0.0  # extent straddles the equator: cos(lat) maxes out at 1.0 there
+    return min(abs(min_lat), abs(max_lat))
 
 
 def _normalized_orientation(value: Optional[str]) -> str:
@@ -456,14 +504,18 @@ def process_layer(gpkg_path: str, layer_name: str,
 
             # Meters-per-unit conversion
             if is_geographic and srs:
-                centroid = geom.Centroid()
-                centroid_lat = centroid.GetY()
-                mpu_x, mpu_y = _meters_per_unit(srs, centroid_lat)
+                # Use the latitude closest to the equator within the extent's
+                # own latitude range, not the area centroid — see
+                # _conservative_latitude(). Guards against underestimating
+                # ground width for tall (PORTRAIT) shapes spanning a wide
+                # latitude range.
+                conservative_lat = _conservative_latitude(env[2], env[3])
+                mpu_x, mpu_y = _meters_per_unit(srs, conservative_lat)
             elif srs:
-                centroid_lat = None
+                conservative_lat = None
                 mpu_x, mpu_y = _meters_per_unit(srs)
             else:
-                centroid_lat = None
+                conservative_lat = None
                 mpu_x = mpu_y = 1.0
 
             mm_per_unit_x = mpu_x * 1000.0
@@ -480,7 +532,7 @@ def process_layer(gpkg_path: str, layer_name: str,
                 print(f"    Extent width:  {width_units:.6f} map units")
                 print(f"    Extent height: {height_units:.6f} map units")
                 if is_geographic:
-                    print(f"    Centroid lat:  {centroid_lat:.4f}°")
+                    print(f"    Conservative lat (nearest extent edge to equator): {conservative_lat:.4f}°")
                     print(f"    m/deg X (lon): {mpu_x:.2f}")
                     print(f"    m/deg Y (lat): {mpu_y:.2f}")
                 else:
@@ -585,6 +637,9 @@ def validate_config() -> None:
     if MIN_SCALE and MAX_SCALE and MIN_SCALE > MAX_SCALE:
         errors.append(f"MIN_SCALE ({MIN_SCALE}) cannot be greater than MAX_SCALE ({MAX_SCALE})")
 
+    if not (0.0 <= MARGIN_FRACTION < 1.0):
+        errors.append(f"MARGIN_FRACTION must be in [0, 1); got {MARGIN_FRACTION}")
+
     p = str(PARSE_ORIENTATION).strip().lower()
     if p not in ("true", "false"):
         errors.append(f"PARSE_ORIENTATION must be 'true' or 'false' (got: {PARSE_ORIENTATION!r})")
@@ -601,7 +656,7 @@ def validate_config() -> None:
 
 def main() -> None:
     global INPUT_PATH, LAYER_NAME, PAGES_TO_CALC, ALLOWED_SCALES
-    global SKIP_EXISTING, OVERWRITE_FIELDS, MIN_SCALE, MAX_SCALE
+    global SKIP_EXISTING, OVERWRITE_FIELDS, MIN_SCALE, MAX_SCALE, MARGIN_FRACTION
     global STRICT_VALIDATION, PARSE_ORIENTATION
 
     args = parse_args()
@@ -612,6 +667,7 @@ def main() -> None:
     OVERWRITE_FIELDS = not args.no_overwrite
     MIN_SCALE = args.min_scale
     MAX_SCALE = args.max_scale
+    MARGIN_FRACTION = args.margin_fraction
     STRICT_VALIDATION = not args.lenient
     PARSE_ORIENTATION = "false" if args.no_orientation else "true"
 
@@ -631,8 +687,9 @@ def main() -> None:
     print("\nValidating configuration...")
     validate_config()
     print("  Configuration valid")
+    print(f"  Margin fraction: {MARGIN_FRACTION:.1%} (usable frame shrunk by this much on each axis)")
 
-    calculator = ScaleCalculator(ALLOWED_SCALES, MIN_SCALE, MAX_SCALE)
+    calculator = ScaleCalculator(ALLOWED_SCALES, MIN_SCALE, MAX_SCALE, MARGIN_FRACTION)
 
     summary_stats: Dict = {
         "processed": 0,
